@@ -38218,6 +38218,10 @@ si possono utilizzare le seguenti variabili:
         <source>Not in the project. Search &quot;%1&quot; in the collections and add it...</source>
         <translation type="unfinished">Non è nel progetto. Cerca &quot;%1&quot; nelle raccolte e aggiungilo...</translation>
     </message>
+    <message>
+        <source>Open or create a project to add the component to.</source>
+        <translation type="unfinished">Apri o crea un progetto a cui aggiungere il componente.</translation>
+    </message>
 </context>
 <context>
     <name>SymbolSearchDialog</name>

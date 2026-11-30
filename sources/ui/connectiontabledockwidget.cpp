@@ -814,8 +814,18 @@ QString ConnectionTableDockWidget::askLabel(const ElementsLocation &location)
 QUuid ConnectionTableDockWidget::newDevice(const ElementsLocation &location,
 										   const LogicalModel::End &connect_to)
 {
-	if (!m_project)
+		//No project open: start one, as File > New does
+	if (!m_project) {
+		QETDiagramEditor *editor = QETApp::diagramEditorAncestorOf(this);
+		if (editor && editor->newProject()) {
+			if (ProjectView *view = editor->currentProjectView())
+				setProject(view->project());
+		}
+	}
+	if (!m_project) {
+		tell(tr("Open or create a project to add the component to."));
 		return QUuid();
+	}
 	const QString label = askLabel(location);
 	if (label.isEmpty())
 		return QUuid();
