@@ -24,6 +24,7 @@
 #include <QList>
 #include <QPointF>
 #include <QString>
+#include <QStringList>
 
 /**
 	@brief The PinNames namespace
@@ -51,6 +52,7 @@ namespace PinNames
 	QHash<int, QString> guess(const QList<QPointF> &pins,
 							  const QList<DrawnText> &texts,
 							  qreal max_distance = MaxDistance);
+	QStringList pinsOf(const QDomElement &definition);
 }
 
 #endif // PINNAMES_H

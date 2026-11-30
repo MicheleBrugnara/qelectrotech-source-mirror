@@ -83,6 +83,20 @@ class tst_pinnames : public QObject
 			};
 			QVERIFY(PinNames::guess({QPointF(0, 0)}, texts).isEmpty());
 		}
+
+		void theTerminalsOfADefinitionAreListed()
+		{
+			QDomDocument document;
+				//Named, unnamed with a text beside it, unnamed alone, a
+				//name twice: the alone one cannot be told apart
+			const QStringList pins = PinNames::pinsOf(definition(document, QStringLiteral(
+				"<terminal x=\"0\" y=\"0\" orientation=\"n\" name=\"A1\"/>"
+				"<terminal x=\"0\" y=\"20\" orientation=\"s\" name=\"_\"/>"
+				"<terminal x=\"200\" y=\"200\" orientation=\"s\"/>"
+				"<terminal x=\"40\" y=\"0\" orientation=\"n\" name=\"A1\"/>"
+				"<text text=\"A2\" x=\"-2\" y=\"28\" font=\"Sans,6,-1\"/>")));
+			QCOMPARE(pins, (QStringList{QStringLiteral("A1"), QStringLiteral("A2")}));
+		}
 };
 
 QTEST_GUILESS_MAIN(tst_pinnames)

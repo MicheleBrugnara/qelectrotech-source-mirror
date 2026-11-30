@@ -18,9 +18,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "connectiontable.h"
 #include "pinnames.h"
+#include "setlogicalmodelcommand.h"
 
 #include <ElementsCollection/elementslocation.h>
 #include <conductorautonumerotation.h>
+#include <diagramevent/diagrameventaddelement.h>
+#include <qetinformation.h>
 #include <diagram.h>
 #include <factory/elementfactory.h>
 #include <properties/elementdata.h>
@@ -56,6 +59,37 @@ namespace {
 	void fail(QString *error, const QString &text)
 	{
 		if (error) *error = text;
+	}
+
+		/// A wire from @p a to @p b, numbered, as a step of @p undo
+	void addWire(Terminal *a, Terminal *b, Diagram *diagram, QUndoCommand *undo)
+	{
+		auto *conductor = new Conductor(a, b);
+		new AddGraphicsObjectCommand(conductor, diagram, QPointF(), undo);
+		conductor->applySeparatedNodePropertiesIfEmpty();
+		ConductorAutoNumerotation numbering(conductor, diagram, undo);
+		numbering.numerate();
+		if (diagram->freezeNewConductors()
+			|| (diagram->project() && diagram->project()->isFreezeNewConductors()))
+			conductor->setFreezeLabel(true);
+	}
+
+		/// The terminal of @p element named @p pin
+	Terminal *pinOf(Element *element, const QString &pin)
+	{
+		if (!element || pin.isEmpty())
+			return nullptr;
+		const QHash<Terminal *, QString> names = ConnectionTable::pinNames(element);
+		for (auto it = names.constBegin(); it != names.constEnd(); ++it)
+			if (it.value() == pin)
+				return it.key();
+		return nullptr;
+	}
+
+	void push(QETProject *project, const LogicalModel &after, const QString &text)
+	{
+		project->undoStack()->push(new SetLogicalModelCommand(
+									   project, project->logicalModel(), after, text));
 	}
 
 		/// Whether the symbol @p element, not on the folio yet, stands on
@@ -227,16 +261,8 @@ namespace ConnectionTable
 						pinText(from, pinNames(from->parentElement()).value(from))));
 		new AddGraphicsObjectCommand(element, diagram, element->pos(), undo);
 
-		if (to->canBeLinkedTo(from)) {
-			auto *conductor = new Conductor(from, to);
-			new AddGraphicsObjectCommand(conductor, diagram, QPointF(), undo);
-			conductor->applySeparatedNodePropertiesIfEmpty();
-			ConductorAutoNumerotation numbering(conductor, diagram, undo);
-			numbering.numerate();
-			if (diagram->freezeNewConductors()
-				|| diagram->project()->isFreezeNewConductors())
-				conductor->setFreezeLabel(true);
-		}
+		if (to->canBeLinkedTo(from))
+			addWire(from, to, diagram, undo);
 
 		element->setUpFormula(true, undo);
 		diagram->undoStack().push(undo);
@@ -313,5 +339,274 @@ namespace ConnectionTable
 		diagram->undoStack().push(new SetTerminalLabelCommand(
 									  element, {{uuid, was, want}}));
 		return true;
+	}
+
+	/**
+		@return the symbol of @p project whose uuid is @p uuid, or nullptr
+	*/
+	Element *findElement(QETProject *project, const QUuid &uuid)
+	{
+		if (!project || uuid.isNull())
+			return nullptr;
+		for (Diagram *diagram : project->diagrams()) {
+			for (Element *element : diagram->elements())
+				if (element->uuid() == uuid)
+					return element;
+		}
+		return nullptr;
+	}
+
+	/**
+		@return the symbol drawn for @p device: for a component of the
+		logical model, the symbol it was placed as, if it is still there;
+		else the symbol whose uuid @p device is. nullptr when not drawn.
+	*/
+	Element *drawnAs(QETProject *project, const QUuid &device)
+	{
+		if (!project)
+			return nullptr;
+		const LogicalModel &model = project->logicalModel();
+		const int index = model.indexOf(device);
+		if (index >= 0)
+			return findElement(project, model.devices.at(index).placed);
+		return findElement(project, device);
+	}
+
+	Terminal *terminalOf(QETProject *project, const End &end)
+	{
+		return pinOf(drawnAs(project, end.device), end.pin);
+	}
+
+	/**
+		@return the end that @p terminal is: of the component it was placed
+		for, if any, else of its symbol
+	*/
+	End endOf(QETProject *project, Terminal *terminal)
+	{
+		Element *element = terminal ? terminal->parentElement() : nullptr;
+		if (!element || !project)
+			return End();
+		const int index = project->logicalModel().indexOfPlaced(element->uuid());
+		const QUuid device = index >= 0
+				? project->logicalModel().devices.at(index).uuid
+				: element->uuid();
+		return End{device, pinNames(element).value(terminal)};
+	}
+
+	QString deviceLabel(QETProject *project, const QUuid &device)
+	{
+		if (!project)
+			return QString();
+		const int index = project->logicalModel().indexOf(device);
+		if (index >= 0)
+			return project->logicalModel().devices.at(index).label;
+		return elementText(findElement(project, device));
+	}
+
+	QString endText(QETProject *project, const End &end)
+	{
+		const QString label = deviceLabel(project, end.device);
+		return QStringLiteral("%1:%2").arg(label.isEmpty() ? QStringLiteral("?") : label,
+										   end.pin.isEmpty() ? QStringLiteral("?") : end.pin);
+	}
+
+		/// The labels of the components and of the symbols drawn
+	QStringList usedLabels(QETProject *project)
+	{
+		QStringList labels;
+		if (!project)
+			return labels;
+		for (const LogicalModel::Device &device : project->logicalModel().devices)
+			labels << device.label;
+		for (Diagram *diagram : project->diagrams())
+			for (Element *element : diagram->elements())
+				labels << element->actualLabel();
+		labels.removeAll(QString());
+		return labels;
+	}
+
+		/// The label the definition of @p symbol gives, e.g. "-K"
+	QString suggestedLabel(const ElementsLocation &symbol)
+	{
+		const QDomElement informations = symbol.xml()
+				.firstChildElement(QStringLiteral("elementInformations"));
+		for (QDomElement e = informations.firstChildElement(QStringLiteral("elementInformation"));
+			 !e.isNull(); e = e.nextSiblingElement(QStringLiteral("elementInformation")))
+			if (e.attribute(QStringLiteral("name")) == QLatin1String("label"))
+				return e.text().trimmed();
+		return QString();
+	}
+
+	/**
+		@brief addDevice
+		Add to @p project, without drawing it, a component drawn as
+		@p symbol, labelled @p label, with the terminals of the symbol;
+		connected by its first terminal to @p connect_to when given. The
+		symbol is copied into the project. One step of undo.
+		@return the new component's uuid, or a null uuid with why in @p error
+	*/
+	QUuid addDevice(QETProject *project, const ElementsLocation &symbol,
+					const QString &label, const End &connect_to, QString *error)
+	{
+		if (!project || project->isReadOnly()) {
+			fail(error, QObject::tr("The project is read only."));
+			return QUuid();
+		}
+		ElementsLocation wanted(symbol);
+		const ElementsLocation imported = project->importElement(wanted);
+		if (!imported.exist()) {
+			fail(error, QObject::tr("The symbol could not be added to the project."));
+			return QUuid();
+		}
+
+		LogicalModel::Device device;
+		device.uuid = QUuid::createUuid();
+		device.label = label.trimmed();
+		device.symbol = imported.collectionPath(true);
+		device.name = imported.name();
+		device.pins = PinNames::pinsOf(imported.xml());
+
+		LogicalModel after = project->logicalModel();
+		after.devices.append(device);
+		if (!connect_to.device.isNull() && !device.pins.isEmpty())
+			after.connect(connect_to, End{device.uuid, device.pins.first()});
+		push(project, after, QObject::tr("Add the component %1").arg(device.label));
+		return device.uuid;
+	}
+
+	/**
+		@brief connectEnds
+		Connect @p a to @p b: with a wire when both are drawn on the same
+		folio, else in the logical model, to be drawn once they are
+	*/
+	bool connectEnds(QETProject *project, const End &a, const End &b, QString *error)
+	{
+		if (!project || project->isReadOnly()) {
+			fail(error, QObject::tr("The project is read only."));
+			return false;
+		}
+		Terminal *ta = terminalOf(project, a);
+		Terminal *tb = terminalOf(project, b);
+		if (ta && tb && ta->diagram() == tb->diagram())
+			return connect(ta, tb, error);
+
+		LogicalModel after = project->logicalModel();
+		if (!after.connect(a, b)) {
+			fail(error, QObject::tr("These terminals are already connected."));
+			return false;
+		}
+		push(project, after, QObject::tr("Connect %1 to %2")
+			 .arg(endText(project, a), endText(project, b)));
+		return true;
+	}
+
+	void disconnectEnds(QETProject *project, const End &a, const End &b)
+	{
+		if (!project || project->isReadOnly())
+			return;
+		LogicalModel after = project->logicalModel();
+		after.disconnect(a, b);
+		if (after != project->logicalModel())
+			push(project, after, QObject::tr("Disconnect %1 from %2")
+				 .arg(endText(project, a), endText(project, b)));
+	}
+
+	/**
+		Take the component @p device, not drawn, out of the project with
+		its connections
+	*/
+	bool removeDevice(QETProject *project, const QUuid &device)
+	{
+		if (!project || project->isReadOnly()
+			|| project->logicalModel().indexOf(device) < 0
+			|| drawnAs(project, device))
+			return false;
+		LogicalModel after = project->logicalModel();
+		after.removeDevice(device);
+		push(project, after, QObject::tr("Delete the component %1")
+			 .arg(deviceLabel(project, device)));
+		return true;
+	}
+
+	bool relabelDevice(QETProject *project, const QUuid &device, const QString &label)
+	{
+		if (!project || project->isReadOnly())
+			return false;
+		LogicalModel after = project->logicalModel();
+		const int index = after.indexOf(device);
+		if (index < 0 || after.devices.at(index).label == label.trimmed())
+			return false;
+		after.devices[index].label = label.trimmed();
+		push(project, after, QObject::tr("Rename the component %1").arg(label.trimmed()));
+		return true;
+	}
+
+	/**
+		@brief beginPlacing
+		@return the placing of the component @p device on @p diagram, for
+		Diagram::setEventInterface(): its symbol follows the mouse and is
+		dropped once (finishPlacing()). nullptr when it cannot be placed.
+	*/
+	DiagramEventAddElement *beginPlacing(QETProject *project, const QUuid &device,
+										 Diagram *diagram, const QPointF &pos)
+	{
+		if (!project || !diagram || diagram->isReadOnly())
+			return nullptr;
+		const int index = project->logicalModel().indexOf(device);
+		if (index < 0)
+			return nullptr;
+		ElementsLocation location(project->logicalModel().devices.at(index).symbol, project);
+		if (!location.exist())
+			return nullptr;
+		auto *placing = new DiagramEventAddElement(location, diagram, pos);
+		placing->placeOnce([device](Element *placed, QUndoCommand *undo) {
+			finishPlacing(placed, device, undo);
+		});
+		return placing;
+	}
+
+	/**
+		@brief finishPlacing
+		The symbol @p placed was dropped for the component @p device: it
+		takes its label, the component is drawn as it from now on, and each
+		connection whose other end is drawn on the same folio becomes a
+		wire. All as steps of @p undo, the placing.
+	*/
+	void finishPlacing(Element *placed, const QUuid &device, QUndoCommand *undo)
+	{
+		Diagram *diagram = placed ? placed->diagram() : nullptr;
+		QETProject *project = diagram ? diagram->project() : nullptr;
+		if (!project)
+			return;
+		const LogicalModel &before = project->logicalModel();
+		const int index = before.indexOf(device);
+		if (index < 0)
+			return;
+		LogicalModel after = before;
+		const LogicalModel::Device &component = before.devices.at(index);
+		after.devices[index].placed = placed->uuid();
+
+		DiagramContext info = placed->elementInformations();
+		info.addValue(QETInformation::ELMT_LABEL, component.label);
+		info.remove(QETInformation::ELMT_FORMULA);
+		placed->setElementInformations(info);
+
+		for (const LogicalModel::Connection &connection : before.connections) {
+			End mine = connection.from;
+			if (mine.device != device)
+				mine = connection.to;
+			if (mine.device != device)
+				continue;
+			const End other = connection.other(mine);
+			Terminal *here = pinOf(placed, mine.pin);
+			Terminal *there = other.device == device ? pinOf(placed, other.pin)
+													 : terminalOf(project, other);
+			if (!here || !there || here == there || there->diagram() != diagram
+				|| here->isLinkedTo(there) || !here->canBeLinkedTo(there))
+				continue;
+			addWire(here, there, diagram, undo);
+			after.disconnect(mine, other);
+		}
+		new SetLogicalModelCommand(project, before, after, QString(), undo);
 	}
 }

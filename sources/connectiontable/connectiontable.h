@@ -19,12 +19,19 @@
 #ifndef CONNECTIONTABLE_H
 #define CONNECTIONTABLE_H
 
+#include "logicalmodel.h"
+
 #include <QHash>
 #include <QList>
+#include <QPointF>
 #include <QString>
 
+class Diagram;
+class DiagramEventAddElement;
 class Element;
 class ElementsLocation;
+class QETProject;
+class QUndoCommand;
 class Terminal;
 
 /**
@@ -57,6 +64,35 @@ namespace ConnectionTable
 					   QString *error = nullptr);
 	bool connect(Terminal *a, Terminal *b, QString *error = nullptr);
 	bool rename(Terminal *terminal, const QString &name);
+
+	/*
+		The components of the project not drawn yet (LogicalModel): added,
+		connected, then placed on a folio. An end of a connection is a
+		terminal of one of them or of a symbol drawn, by uuid and name.
+	*/
+	using End = LogicalModel::End;
+
+	Element *findElement(QETProject *project, const QUuid &uuid);
+	Element *drawnAs(QETProject *project, const QUuid &device);
+	Terminal *terminalOf(QETProject *project, const End &end);
+	End endOf(QETProject *project, Terminal *terminal);
+	QString deviceLabel(QETProject *project, const QUuid &device);
+	QString endText(QETProject *project, const End &end);
+	QStringList usedLabels(QETProject *project);
+	QString suggestedLabel(const ElementsLocation &symbol);
+
+	QUuid addDevice(QETProject *project, const ElementsLocation &symbol,
+					const QString &label, const End &connect_to = End(),
+					QString *error = nullptr);
+	bool connectEnds(QETProject *project, const End &a, const End &b,
+					 QString *error = nullptr);
+	void disconnectEnds(QETProject *project, const End &a, const End &b);
+	bool removeDevice(QETProject *project, const QUuid &device);
+	bool relabelDevice(QETProject *project, const QUuid &device, const QString &label);
+
+	DiagramEventAddElement *beginPlacing(QETProject *project, const QUuid &device,
+										 Diagram *diagram, const QPointF &pos);
+	void finishPlacing(Element *placed, const QUuid &device, QUndoCommand *undo);
 }
 
 #endif // CONNECTIONTABLE_H

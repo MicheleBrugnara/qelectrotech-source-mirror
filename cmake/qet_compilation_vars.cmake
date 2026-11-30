@@ -336,8 +336,12 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/connectiontable/connectiontable.h
   ${QET_DIR}/sources/connectiontable/pinnames.cpp
   ${QET_DIR}/sources/connectiontable/pinnames.h
+  ${QET_DIR}/sources/connectiontable/logicalmodel.cpp
+  ${QET_DIR}/sources/connectiontable/logicalmodel.h
   ${QET_DIR}/sources/connectiontable/symbolindex.cpp
   ${QET_DIR}/sources/connectiontable/symbolindex.h
+  ${QET_DIR}/sources/connectiontable/setlogicalmodelcommand.cpp
+  ${QET_DIR}/sources/connectiontable/setlogicalmodelcommand.h
   ${QET_DIR}/sources/genericdevice/genericdevice.cpp
   ${QET_DIR}/sources/genericdevice/genericdevice.h
   ${QET_DIR}/sources/genericdevice/genericdevicewizard.cpp

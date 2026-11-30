@@ -122,4 +122,38 @@ namespace PinNames
 		}
 		return names;
 	}
+
+	/**
+		@return the names of the terminals of the definition
+		@p definition, in its order: their own, else the text drawn
+		nearest to them. A terminal named neither way is left out: it
+		could not be told apart once drawn.
+	*/
+	QStringList pinsOf(const QDomElement &definition)
+	{
+		const QDomElement description =
+				definition.firstChildElement(QStringLiteral("description"));
+		QList<QString> names;
+		QList<QPointF> unnamed_points;
+		QList<int> unnamed_rows;
+		for (QDomElement e = description.firstChildElement(QStringLiteral("terminal"));
+			 !e.isNull(); e = e.nextSiblingElement(QStringLiteral("terminal")))
+		{
+			const QString name = e.attribute(QStringLiteral("name")).trimmed();
+			if (name.isEmpty() || name == QLatin1String("_")) {
+				unnamed_rows.append(names.size());
+				unnamed_points.append(QPointF(e.attribute(QStringLiteral("x")).toDouble(),
+											  e.attribute(QStringLiteral("y")).toDouble()));
+			}
+			names.append(name == QLatin1String("_") ? QString() : name);
+		}
+		const QHash<int, QString> found = guess(unnamed_points, drawnTexts(definition));
+		for (auto it = found.constBegin(); it != found.constEnd(); ++it)
+			names[unnamed_rows.at(it.key())] = it.value();
+		QStringList pins;
+		for (const QString &name : std::as_const(names))
+			if (!name.isEmpty() && !pins.contains(name))
+				pins.append(name);
+		return pins;
+	}
 }

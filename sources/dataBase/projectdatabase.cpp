@@ -9616,6 +9616,7 @@ QStringList projectDataBase::foreignChildren(const QDomElement &parent, bool fol
 			//Written only when not empty or not the default: if they were
 			//kept as foreign, deleting them would not last past a save
 		QStringLiteral("devicetype_rules"), QStringLiteral("devicetypes"),
+		QStringLiteral("logicaldevices"),
 		QStringLiteral("conductor_plant_counters"), QStringLiteral("potentialtypes"),
 		QStringLiteral("cell_origin")};
 	static const QSet<QString> folio_known{

@@ -460,6 +460,14 @@ add_test(NAME tst_symbolindex COMMAND tst_symbolindex)
 target_include_directories(tst_symbolindex PRIVATE ${QET_DIR}/sources)
 target_link_libraries(tst_symbolindex PRIVATE Qt::Test Qt::Core)
 
+# logicalmodel.cpp is pure: the components of a project not drawn yet,
+# their connections, and how they are kept in the project file.
+add_executable(tst_logicalmodel tst_logicalmodel.cpp
+  ${QET_DIR}/sources/connectiontable/logicalmodel.cpp)
+add_test(NAME tst_logicalmodel COMMAND tst_logicalmodel)
+target_include_directories(tst_logicalmodel PRIVATE ${QET_DIR}/sources)
+target_link_libraries(tst_logicalmodel PRIVATE Qt::Test Qt::Core Qt::Xml)
+
 # genericdevice.cpp is pure: the generic device wizard's layout, pattern
 # lines, groups and pin numbers, and the symbol it writes.
 add_executable(tst_genericdevice tst_genericdevice.cpp
