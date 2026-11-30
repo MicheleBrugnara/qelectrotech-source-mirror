@@ -22,6 +22,8 @@
 #include "diagram.h"
 #include "factory/elementfactory.h"
 #include "qetapptest.h"
+#include "qetapp.h"
+#include "qetarguments.h"
 #include "qetgraphicsitem/conductor.h"
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/terminal.h"
@@ -606,5 +608,12 @@ class tst_connectiontable : public QObject
 		}
 };
 
-QET_APP_TEST_MAIN(tst_connectiontable)
+	//The folio arrows, rail tees and contacts come from the QET collection
+static void useTheCollectionOfTheSources()
+{
+	QETApp::applyDirectoryArguments(QETArguments(QList<QString>{
+		QStringLiteral("--common-elements-dir=" QET_ELEMENTS_DIR "/")}));
+}
+
+QET_APP_TEST_MAIN_PREPARED(tst_connectiontable, useTheCollectionOfTheSources)
 #include "tst_connectiontable.moc"

@@ -648,6 +648,8 @@ qet_add_app_test(tst_devicenavigatorparts tst_devicenavigatorparts.cpp)
 # The Components and connections panel: terminal names, a symbol placed
 # wired to a terminal, two terminals wired, a terminal renamed
 qet_add_app_test(tst_connectiontable tst_connectiontable.cpp)
+target_compile_definitions(tst_connectiontable PRIVATE
+  QET_ELEMENTS_DIR="${QET_DIR}/elements")
 qet_add_app_test(tst_placepartsafterhead tst_placepartsafterhead.cpp)
 # Project > Device types: the list of types and the editor of one
 qet_add_app_test(tst_devicetypeeditor tst_devicetypeeditor.cpp)
