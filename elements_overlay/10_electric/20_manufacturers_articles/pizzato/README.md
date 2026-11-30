@@ -66,7 +66,7 @@ L'XPS-AC si collega in modo diverso dai Pizzato CS AR:
 - **Uscite:** 3 NA di sicurezza (13-14, 23-24, 33-34). Y43-Y44 è un'uscita
   statica di sola segnalazione, non di sicurezza.
 - **Livello:** fino a PL e, categoria 3, SIL CL 3. Per la categoria 4 serve
-  un modulo con ingressi a due canali (XPS-AF, oppure un CS AR).
+  un modulo dichiarato per la categoria 4, per esempio un CS AR.
 
 Fonte per l'XPS-AC: un riassunto di terze parti del foglio istruzioni, non
 il documento Schneider originale. Controlla il foglio dell'articolo esatto.
