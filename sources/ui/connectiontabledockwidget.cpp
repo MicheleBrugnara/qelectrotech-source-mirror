@@ -57,6 +57,7 @@
 namespace {
 	const QString RecentKey = QStringLiteral("connectiontable/recent_symbols");
 	constexpr int MaxRecent = 10;
+	const QString ThisFolioKey = QStringLiteral("connectiontable/this_folio_only");
 
 	QStringList recentPaths()
 	{
@@ -139,6 +140,18 @@ ConnectionTableDockWidget::ConnectionTableDockWidget(QWidget *parent) :
 			onItemClicked(m_library_item);
 	});
 	top->addWidget(m_search, 1);
+
+	m_this_folio = new QToolButton(content);
+	m_this_folio->setObjectName(QStringLiteral("m_this_folio"));
+	m_this_folio->setText(tr("This folio"));
+	m_this_folio->setToolTip(tr("Show only the components drawn on the folio shown"));
+	m_this_folio->setCheckable(true);
+	m_this_folio->setChecked(QSettings().value(ThisFolioKey, false).toBool());
+	connect(m_this_folio, &QToolButton::toggled, this, [this](bool on) {
+		QSettings().setValue(ThisFolioKey, on);
+		applyFilter();
+	});
+	top->addWidget(m_this_folio);
 	layout->addLayout(top);
 
 	auto *tree = new DropTree(content);
@@ -211,6 +224,13 @@ void ConnectionTableDockWidget::connectProject()
 							 this, &ConnectionTableDockWidget::scheduleReload);
 	m_connections << connect(m_project.data(), &QETProject::logicalModelChanged,
 							 this, &ConnectionTableDockWidget::scheduleReload);
+		//The folio shown, for This folio
+	if (QETDiagramEditor *editor = QETApp::diagramEditorAncestorOf(this)) {
+		ProjectView *view = editor->currentProjectView();
+		if (view && view->project() == m_project.data())
+			m_connections << connect(view, &ProjectView::diagramActivated,
+									 this, &ConnectionTableDockWidget::applyFilter);
+	}
 	if (QUndoStack *stack = m_project->undoStack())
 		m_connections << connect(stack, &QUndoStack::indexChanged,
 								 this, &ConnectionTableDockWidget::scheduleReload);
@@ -643,16 +663,32 @@ void ConnectionTableDockWidget::applyFilter()
 				return true;
 		return false;
 	};
+		//This folio: only the symbols drawn on the folio shown, and the
+		//terminals of potentials there
+	Diagram *folio = m_this_folio && m_this_folio->isChecked() ? currentFolio() : nullptr;
+	auto allowed = [this, folio](QTreeWidgetItem *item) {
+		if (!folio)
+			return true;
+		const auto row = m_rows.constFind(item);
+		if (row != m_rows.constEnd())
+			return row.value().element && row.value().element->diagram() == folio;
+		const auto member = m_members.constFind(item);
+		if (member != m_members.constEnd()) {
+			Terminal *terminal = ConnectionTable::terminalOf(m_project, member.value());
+			return terminal && terminal->diagram() == folio;
+		}
+		return false;
+	};
 		//A row shown with all under it when it matches, else when a row
 		//under it does, opened to show it
 	std::function<bool(QTreeWidgetItem *, bool)> filter =
 			[&](QTreeWidgetItem *item, bool shown) {
-		const bool whole = shown || text.isEmpty() || matches(item);
+		const bool whole = shown || (allowed(item) && (text.isEmpty() || matches(item)));
 		bool any = whole;
 		for (int j = 0; j < item->childCount(); ++j)
 			any = filter(item->child(j), whole) || any;
 		item->setHidden(!any);
-		if (any && !whole)
+		if (any && !whole && !text.isEmpty())
 			item->setExpanded(true);
 		return any;
 	};
@@ -662,6 +698,19 @@ void ConnectionTableDockWidget::applyFilter()
 			filter(item, false);
 	}
 	updateLibraryItem();
+}
+
+/**
+	@return the folio shown in the editor, when it is of the project
+*/
+Diagram *ConnectionTableDockWidget::currentFolio() const
+{
+	QETDiagramEditor *editor = QETApp::diagramEditorAncestorOf(
+				const_cast<ConnectionTableDockWidget *>(this));
+	ProjectView *view = editor ? editor->currentProjectView() : nullptr;
+	DiagramView *shown = view ? view->currentDiagram() : nullptr;
+	Diagram *diagram = shown ? shown->diagram() : nullptr;
+	return diagram && diagram->project() == m_project.data() ? diagram : nullptr;
 }
 
 /**

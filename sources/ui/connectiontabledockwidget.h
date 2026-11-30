@@ -128,6 +128,7 @@ class ConnectionTableDockWidget : public QDockWidget
 		QString askSection(const QString &title, const QString &proposed);
 		void fillSectionMenu(QMenu *menu, QTreeWidgetItem *item);
 		void dropOn(QTreeWidgetItem *dragged, QTreeWidgetItem *target);
+		Diagram *currentFolio() const;
 		void connectTo(const LogicalModel::End &end);
 		void rename(Terminal *terminal, const QString &proposed);
 		void tell(const QString &text);
@@ -136,6 +137,7 @@ class ConnectionTableDockWidget : public QDockWidget
 		QPointer<QETProject> m_project;
 		QLineEdit *m_search = nullptr;
 		QToolButton *m_new_button = nullptr;
+		QToolButton *m_this_folio = nullptr;
 		QTreeWidget *m_tree = nullptr;
 		QTimer *m_reload_timer = nullptr;
 		QHash<QTreeWidgetItem *, Row> m_rows;

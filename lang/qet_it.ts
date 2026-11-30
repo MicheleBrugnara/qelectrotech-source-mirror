@@ -38397,6 +38397,14 @@ si possono utilizzare le seguenti variabili:
         <source>A rail across each folio with several of its terminals, an arrow on a terminal alone, linked from folio to folio</source>
         <translation type="unfinished">Una barra attraverso ogni pagina con più morsetti del potenziale, una freccia su un morsetto da solo, con i rimandi tra le pagine</translation>
     </message>
+    <message>
+        <source>This folio</source>
+        <translation type="unfinished">Questa pagina</translation>
+    </message>
+    <message>
+        <source>Show only the components drawn on the folio shown</source>
+        <translation type="unfinished">Mostra solo i componenti disegnati nella pagina aperta</translation>
+    </message>
 </context>
 <context>
     <name>SymbolSearchDialog</name>
