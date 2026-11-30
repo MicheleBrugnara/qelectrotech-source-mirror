@@ -407,6 +407,32 @@ class tst_connectiontable : public QObject
 			QCOMPARE(project.logicalModel().devices.first().section, QStringLiteral("Cabinet/Supply"));
 		}
 
+		void aPotentialIsDrawnOnItsFolio()
+		{
+			QETProject project;
+			Diagram *folio = project.addNewDiagram();
+			defineAll(&project);
+			Element *k1 = place(folio, QStringLiteral("coil"), QPointF(100, 100), QStringLiteral("K1"));
+			Element *k2 = place(folio, QStringLiteral("coil"), QPointF(300, 100), QStringLiteral("K2"));
+			QVERIFY(ConnectionTable::connectToPotential(
+						&project, {k1->uuid(), QStringLiteral("A1")}, QStringLiteral("+24V")));
+				//K2 put on it without its wire, as by a symbol placed later
+			LogicalModel model = project.logicalModel();
+			const QUuid supply = model.potentials.first().uuid;
+			model.connect({k2->uuid(), QStringLiteral("A1")}, {supply, QString()});
+			project.setLogicalModel(model);
+			Terminal *a = pin(k1, QStringLiteral("A1"));
+			Terminal *b = pin(k2, QStringLiteral("A1"));
+			QVERIFY(!a->isLinkedTo(b));
+
+			QString error;
+			QVERIFY2(ConnectionTable::drawPotential(&project, supply, &error), qPrintable(error));
+			QVERIFY(a->isLinkedTo(b));
+			QCOMPARE(a->conductors().first()->properties().text, QStringLiteral("+24V"));
+			project.undoStack()->undo();
+			QVERIFY(!a->isLinkedTo(b));
+		}
+
 		void theTableShowsTheComponentsToPlace()
 		{
 			QETProject project;

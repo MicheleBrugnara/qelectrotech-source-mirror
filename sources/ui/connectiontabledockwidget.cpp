@@ -878,6 +878,13 @@ void ConnectionTableDockWidget::onContextMenu(const QPoint &pos)
 	const bool logical = m_project->logicalModel().indexOf(end.device) >= 0;
 	if (potential >= 0) {
 		const QUuid uuid = end.device;
+		QAction *draw = menu.addAction(QET::Icons::Conductor, tr("Draw on the folios"));
+		draw->setStatusTip(tr("Wire its terminals on each folio and lead it from folio to folio with arrows"));
+		connect(draw, &QAction::triggered, this, [this, uuid]() {
+			QString error;
+			if (!ConnectionTable::drawPotential(m_project, uuid, &error))
+				tell(error);
+		});
 		QAction *label = menu.addAction(QET::Icons::EditRename, tr("Rename potential..."));
 		connect(label, &QAction::triggered, this, [this, uuid]() {
 			bool ok = false;

@@ -32,9 +32,11 @@
 #include <qetgraphicsitem/terminal.h>
 #include <qetproject.h>
 #include <undocommand/addgraphicsobjectcommand.h>
+#include <undocommand/linkelementcommand.h>
 #include <undocommand/setterminallabelcommand.h>
 #include <utils/conductorcreator.h>
 
+#include <QMap>
 #include <QObject>
 #include <QUndoCommand>
 
@@ -208,6 +210,17 @@ namespace ConnectionTable
 	Element *placeFrom(Terminal *from, const ElementsLocation &location,
 					   QString *error)
 	{
+		return placeBeside(from, location, error, nullptr, QString());
+	}
+
+	/**
+		@brief placeBeside
+		placeFrom(), as a step of @p parent when given (pushed by the
+		caller), the wire named after @p potential when given
+	*/
+	Element *placeBeside(Terminal *from, const ElementsLocation &location,
+						 QString *error, QUndoCommand *parent, const QString &potential)
+	{
 		Diagram *diagram = from ? from->diagram() : nullptr;
 		if (!diagram || !diagram->project()) {
 			fail(error, QObject::tr("The terminal is not on a folio."));
@@ -269,14 +282,17 @@ namespace ConnectionTable
 		auto *undo = new QUndoCommand(
 					QObject::tr("Add %1 to %2").arg(
 						element->name(),
-						pinText(from, pinNames(from->parentElement()).value(from))));
+						pinText(from, pinNames(from->parentElement()).value(from))),
+					parent);
 		new AddGraphicsObjectCommand(element, diagram, element->pos(), undo);
 
 		if (to->canBeLinkedTo(from))
-			addWire(from, to, diagram, undo);
+			addWire(from, to, diagram, undo, potential);
 
-		element->setUpFormula(true, undo);
-		diagram->undoStack().push(undo);
+		if (!(element->linkType() & Element::AllReport))
+			element->setUpFormula(true, undo);
+		if (!parent)
+			diagram->undoStack().push(undo);
 		element->freezeNewAddedElement();
 		return element;
 	}
@@ -783,6 +799,110 @@ namespace ConnectionTable
 		if (after == project->logicalModel())
 			return false;
 		push(project, after, QObject::tr("Delete the section %1").arg(path));
+		return true;
+	}
+
+	/**
+		@brief drawPotential
+		Show the potential @p potential on the folios: its terminals on a
+		folio are wired together, each folio's are led by a going arrow to
+		a coming arrow on the next folio holding some, linked to it, and a
+		terminal alone on the only folio gets an arrow of its own. The
+		wires carry the potential's name. One step of undo.
+	*/
+	bool drawPotential(QETProject *project, const QUuid &potential, QString *error)
+	{
+		if (!project || project->isReadOnly()) {
+			fail(error, QObject::tr("The project is read only."));
+			return false;
+		}
+		const LogicalModel &model = project->logicalModel();
+		const int index = model.indexOfPotential(potential);
+		if (index < 0)
+			return false;
+		const QString name = model.potentials.at(index).name;
+		const End end{potential, QString()};
+
+		QMap<int, QList<Terminal *>> folios;
+		for (const auto &connection : model.connectionsOf(end)) {
+			Terminal *terminal = terminalOf(project, connection.other(end));
+			if (terminal && terminal->diagram())
+				folios[terminal->diagram()->folioIndex()] << terminal;
+		}
+		if (folios.isEmpty()) {
+			fail(error, QObject::tr("No terminal of %1 is drawn yet.").arg(name));
+			return false;
+		}
+
+		auto *undo = new QUndoCommand(QObject::tr("Draw %1 on the folios").arg(name));
+		auto leftToRight = [](Terminal *a, Terminal *b) {
+			const QPointF pa = a->dockConductor(), pb = b->dockConductor();
+			return pa.x() < pb.x() || (pa.x() == pb.x() && pa.y() < pb.y());
+		};
+		auto hasReport = [](const QList<Terminal *> &terminals, Element::kind kind) {
+			for (Terminal *terminal : terminals)
+				for (Terminal *other : wiredTo(terminal))
+					if (other->parentElement()
+						&& (other->parentElement()->linkType() & kind))
+						return true;
+			return false;
+		};
+			//On each folio, each terminal wired to the nearest before it
+		for (auto it = folios.begin(); it != folios.end(); ++it) {
+			QList<Terminal *> &terminals = it.value();
+			std::sort(terminals.begin(), terminals.end(), leftToRight);
+			for (int i = 1; i < terminals.size(); ++i) {
+				Terminal *here = terminals.at(i);
+				bool linked = false;
+				Terminal *nearest = nullptr;
+				qreal best = 0;
+				for (int j = 0; j < i; ++j) {
+					Terminal *there = terminals.at(j);
+					linked = linked || here->isLinkedTo(there);
+					const QPointF d = there->dockConductor() - here->dockConductor();
+					const qreal distance = d.x() * d.x() + d.y() * d.y();
+					if (there->parentElement() != here->parentElement()
+						&& here->canBeLinkedTo(there) && (!nearest || distance < best)) {
+						nearest = there;
+						best = distance;
+					}
+				}
+				if (!linked && nearest)
+					addWire(here, nearest, here->diagram(), undo, name);
+			}
+		}
+
+		const ElementsLocation going(QStringLiteral(
+			"common://10_electric/10_allpole/100_folio_referencing/02going_arrow.elmt"));
+		const ElementsLocation coming(QStringLiteral(
+			"common://10_electric/10_allpole/100_folio_referencing/01coming_arrow.elmt"));
+		const QList<int> order = folios.keys();
+		QString why;
+		if (order.size() == 1) {
+			const QList<Terminal *> &terminals = folios.first();
+			if (terminals.size() == 1 && !hasReport(terminals, Element::AllReport))
+				placeBeside(terminals.last(), going, &why, undo, name);
+		}
+		for (int i = 0; i + 1 < order.size(); ++i) {
+			const QList<Terminal *> &from = folios.value(order.at(i));
+			const QList<Terminal *> &to = folios.value(order.at(i + 1));
+			if (hasReport(from, Element::NextReport))
+				continue;
+			Element *out = placeBeside(from.last(), going, &why, undo, name);
+			Element *in = placeBeside(to.first(), coming, &why, undo, name);
+			if (out && in) {
+				auto *link = new LinkElementCommand(out, undo);
+				link->setLink(in);
+			}
+		}
+		if (!undo->childCount()) {
+			delete undo;
+			fail(error, why.isEmpty()
+				 ? QObject::tr("%1 is already drawn on its folios.").arg(name)
+				 : why);
+			return false;
+		}
+		project->undoStack()->push(undo);
 		return true;
 	}
 

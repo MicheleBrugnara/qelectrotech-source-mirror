@@ -62,6 +62,8 @@ namespace ConnectionTable
 
 	Element *placeFrom(Terminal *from, const ElementsLocation &location,
 					   QString *error = nullptr);
+	Element *placeBeside(Terminal *from, const ElementsLocation &location,
+						 QString *error, QUndoCommand *parent, const QString &potential);
 	bool connect(Terminal *a, Terminal *b, QString *error = nullptr);
 	bool rename(Terminal *terminal, const QString &name);
 
@@ -91,6 +93,8 @@ namespace ConnectionTable
 	bool relabelDevice(QETProject *project, const QUuid &device, const QString &label);
 	bool connectToPotential(QETProject *project, const End &end, const QString &name,
 							QString *error = nullptr);
+	bool drawPotential(QETProject *project, const QUuid &potential,
+					   QString *error = nullptr);
 	bool renamePotential(QETProject *project, const QUuid &potential, const QString &name);
 	bool removePotential(QETProject *project, const QUuid &potential);
 	QString normalizedSection(const QString &section);

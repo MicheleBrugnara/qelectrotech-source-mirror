@@ -29212,6 +29212,18 @@ Come vuoi posizionarle?</translation>
         <source>Delete the section %1</source>
         <translation type="unfinished">Elimina la sezione %1</translation>
     </message>
+    <message>
+        <source>No terminal of %1 is drawn yet.</source>
+        <translation type="unfinished">Nessun morsetto di %1 è ancora disegnato.</translation>
+    </message>
+    <message>
+        <source>Draw %1 on the folios</source>
+        <translation type="unfinished">Disegna %1 nelle pagine</translation>
+    </message>
+    <message>
+        <source>%1 is already drawn on its folios.</source>
+        <translation type="unfinished">%1 è già disegnato nelle sue pagine.</translation>
+    </message>
     <message numerus="yes">
         <location filename="../sources/replacesymbols.cpp" line="174"/>
         <source>Replace %n symbol(s)</source>
@@ -38368,6 +38380,14 @@ si possono utilizzare le seguenti variabili:
     <message>
         <source>Its components go to the section holding it</source>
         <translation type="unfinished">I suoi componenti passano alla sezione che la contiene</translation>
+    </message>
+    <message>
+        <source>Draw on the folios</source>
+        <translation type="unfinished">Disegna nelle pagine</translation>
+    </message>
+    <message>
+        <source>Wire its terminals on each folio and lead it from folio to folio with arrows</source>
+        <translation type="unfinished">Collega i suoi morsetti in ogni pagina e portalo da una pagina all'altra con le frecce di rimando</translation>
     </message>
 </context>
 <context>
