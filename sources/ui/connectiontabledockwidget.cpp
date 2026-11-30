@@ -30,6 +30,7 @@
 #include "../qetgraphicsitem/conductor.h"
 #include "../qetgraphicsitem/element.h"
 #include "../qetgraphicsitem/terminal.h"
+#include "../projectview.h"
 #include "../qetproject.h"
 
 #include <QAction>
@@ -580,7 +581,8 @@ Element *ConnectionTableDockWidget::newSymbolAt(QTreeWidgetItem *item,
 void ConnectionTableDockWidget::newComponent(const ElementsLocation &location)
 {
 	QETDiagramEditor *editor = QETApp::diagramEditorAncestorOf(this);
-	DiagramView *view = editor ? editor->currentDiagramView() : nullptr;
+	ProjectView *project_view = editor ? editor->currentProjectView() : nullptr;
+	DiagramView *view = project_view ? project_view->currentDiagram() : nullptr;
 	if (!view || !view->diagram()) {
 		tell(tr("Open a folio to place the component on."));
 		return;
