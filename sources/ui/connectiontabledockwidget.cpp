@@ -283,6 +283,7 @@ void ConnectionTableDockWidget::reload()
 	m_library_item = nullptr;
 	m_rows.clear();
 	m_groups.clear();
+	m_members.clear();
 	for (const auto &connection : std::as_const(m_folio_connections))
 		disconnect(connection);
 	m_folio_connections.clear();
@@ -429,18 +430,23 @@ void ConnectionTableDockWidget::reload()
 		if (isCurrent(potential_row))
 			current = potential_item;
 		const LogicalModel::End end{potential.uuid, QString()};
-		QStringList members;
+		QList<QPair<QString, LogicalModel::End>> members;
 		for (const auto &connection : model.connectionsOf(end))
-			members << endText(connection.other(end));
+			members.append({endText(connection.other(end)), connection.other(end)});
 		std::stable_sort(members.begin(), members.end(),
-						 [&collator](const QString &a, const QString &b) {
-			return collator.compare(a, b) < 0;
+						 [&collator](const auto &a, const auto &b) {
+			return collator.compare(a.first, b.first) < 0;
 		});
 		potential_item->setText(ConnectedColumn, tr("%n terminal(s)", nullptr, int(members.size())));
-		for (const QString &member : std::as_const(members)) {
+		for (const auto &member : std::as_const(members)) {
 				//Not a row of its own: its terminal has one
 			auto *member_item = new QTreeWidgetItem(potential_item);
-			member_item->setText(NameColumn, member);
+			member_item->setText(NameColumn, member.first);
+			m_members.insert(member_item, member.second);
+			if (!ConnectionTable::terminalOf(m_project, member.second)) {
+				member_item->setText(FolioColumn, tr("to place"));
+				member_item->setForeground(FolioColumn, faded);
+			}
 		}
 		potential_item->setExpanded(expanded.contains(potential.uuid));
 	}
@@ -739,6 +745,12 @@ Terminal *ConnectionTableDockWidget::terminalOf(const QTreeWidgetItem *item) con
 
 void ConnectionTableDockWidget::onItemClicked(QTreeWidgetItem *item)
 {
+		//A terminal on a potential: shown where it is drawn
+	if (m_members.contains(item)) {
+		if (Terminal *terminal = ConnectionTable::terminalOf(m_project, m_members.value(item)))
+			showOnFolio(terminal->parentElement(), terminal);
+		return;
+	}
 	if (item && item == m_library_item) {
 		newDevices(SymbolSearchDialog::chooseMany(this, m_search->text().trimmed()));
 		return;

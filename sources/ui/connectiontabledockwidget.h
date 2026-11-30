@@ -143,6 +143,8 @@ class ConnectionTableDockWidget : public QDockWidget
 		QHash<QTreeWidgetItem *, QString> m_groups;
 			/// The keys of the sections and groups closed
 		QSet<QString> m_collapsed;
+			/// The rows under a potential: the terminal each stands for
+		QHash<QTreeWidgetItem *, LogicalModel::End> m_members;
 			/// "Search in the collections", when nothing matches
 		QTreeWidgetItem *m_library_item = nullptr;
 		QList<QMetaObject::Connection> m_connections;

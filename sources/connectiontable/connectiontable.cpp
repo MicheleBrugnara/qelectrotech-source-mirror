@@ -61,12 +61,23 @@ namespace {
 		if (error) *error = text;
 	}
 
-		/// A wire from @p a to @p b, numbered, as a step of @p undo
-	void addWire(Terminal *a, Terminal *b, Diagram *diagram, QUndoCommand *undo)
+		/// A wire from @p a to @p b, numbered, as a step of @p undo; on a
+		/// potential, named after it (+24V, 0V...) instead
+	void addWire(Terminal *a, Terminal *b, Diagram *diagram, QUndoCommand *undo,
+				 const QString &potential = QString())
 	{
 		auto *conductor = new Conductor(a, b);
 		new AddGraphicsObjectCommand(conductor, diagram, QPointF(), undo);
 		conductor->applySeparatedNodePropertiesIfEmpty();
+		if (!potential.isEmpty()) {
+			ConductorProperties properties = conductor->properties();
+			properties.text = potential;
+			properties.m_formula.clear();
+			properties.m_show_text = true;
+			conductor->setProperties(properties);
+			conductor->setFreezeLabel(true);
+			return;
+		}
 		ConductorAutoNumerotation numbering(conductor, diagram, undo);
 		numbering.numerate();
 		if (diagram->freezeNewConductors()
@@ -607,7 +618,8 @@ namespace ConnectionTable
 		if (Terminal *here = terminalOf(project, end)) {
 			if (Terminal *there = nearestOnPotential(project, before, potential,
 													 here->diagram(), here))
-				addWire(here, there, here->diagram(), undo);
+				addWire(here, there, here->diagram(), undo,
+						after.potentials.at(index).name);
 		}
 		new SetLogicalModelCommand(project, before, after, QString(), undo);
 		project->undoStack()->push(undo);
@@ -861,7 +873,8 @@ namespace ConnectionTable
 			if (before.indexOfPotential(other.device) >= 0) {
 				if (Terminal *there = nearestOnPotential(project, before, other.device,
 														 diagram, here))
-					addWire(here, there, diagram, undo);
+					addWire(here, there, diagram, undo,
+							before.potentials.at(before.indexOfPotential(other.device)).name);
 				continue;
 			}
 			Terminal *there = other.device == device ? pinOf(placed, other.pin)

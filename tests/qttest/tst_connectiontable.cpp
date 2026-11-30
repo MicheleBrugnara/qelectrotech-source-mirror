@@ -352,6 +352,8 @@ class tst_connectiontable : public QObject
 			QCOMPARE(project.logicalModel().potentials.size(), 1);
 			QVERIFY(first->isLinkedTo(second));
 			QCOMPARE(project.logicalModel().connections.size(), 2);
+				//The wire is named after the potential
+			QCOMPARE(first->conductors().first()->properties().text, QStringLiteral("0V"));
 			const LogicalModel::End potential{project.logicalModel().potentials.first().uuid, QString()};
 			QCOMPARE(ConnectionTable::endText(&project, potential), QStringLiteral("0V"));
 
