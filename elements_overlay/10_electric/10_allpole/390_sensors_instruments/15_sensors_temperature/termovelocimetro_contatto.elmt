@@ -1,8 +1,8 @@
 <definition version="0.100.0" type="element" link_type="simple" width="170" height="120" hotspot_x="30" hotspot_y="60">
     <uuid uuid="{16ccf1e5-1f66-4aff-abb8-719acf89918b}"/>
     <names>
-        <name lang="en">Rate-of-rise heat detector, contact output</name>
-        <name lang="it">Termovelocimetro (sensore termovelocimetrico), uscita a contatto</name>
+        <name lang="en">Rate-of-rise heat detector (fire detection), contact output</name>
+        <name lang="it">Termovelocimetro antincendio (rilevatore termovelocimetrico), uscita a contatto</name>
     </names>
     <elementInformations/>
     <informations>Generic symbol, not taken from a manufacturer data sheet: check the terminal numbers of the real device.</informations>
