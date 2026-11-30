@@ -21,6 +21,7 @@
 
 #include <QList>
 #include <QString>
+#include <QStringList>
 
 /**
 	@brief The SymbolIndex namespace
@@ -38,6 +39,9 @@ namespace SymbolIndex
 		QString folder;  ///< its folder, relative to the collection
 		QString key;     ///< what a search is matched against, simplified
 		int terminals = -1;  ///< how many terminals it has, -1 unknown
+			/// Its folders by their names in the language asked for,
+			/// as the collection panel shows them
+		QStringList folder_names;
 			/// Has terminals to connect: not a front view of one or none
 		bool isWirable() const {return terminals < 0 || terminals >= 2;}
 	};
@@ -50,6 +54,7 @@ namespace SymbolIndex
 
 	QString simplified(const QString &text);
 	QString nameIn(const QByteArray &definition, const QString &lang);
+	QStringList allNames(const QByteArray &definition);
 	QList<Entry> scan(const QList<Root> &roots, const QString &lang);
 	QList<Entry> search(const QList<Entry> &entries, const QString &query,
 						int limit = 300);

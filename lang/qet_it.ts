@@ -38456,8 +38456,8 @@ si possono utilizzare le seguenti variabili:
         <translation type="unfinished">Cartella</translation>
     </message>
     <message>
-        <source>Type a name or an article code.</source>
-        <translation type="unfinished">Scrivi un nome o un codice articolo.</translation>
+        <source>Type a name or an article code, or open the folders.</source>
+        <translation type="unfinished">Scrivi un nome o un codice articolo, oppure apri le cartelle.</translation>
     </message>
     <message>
         <source>No symbol found.</source>

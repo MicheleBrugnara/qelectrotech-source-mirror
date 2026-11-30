@@ -20,13 +20,17 @@
 #define SYMBOLSEARCHDIALOG_H
 
 #include "../ElementsCollection/elementslocation.h"
+#include "../connectiontable/symbolindex.h"
 
 #include <QDialog>
+
+#include <functional>
 
 class QLabel;
 class QLineEdit;
 class QTimer;
 class QTreeWidget;
+class QTreeWidgetItem;
 
 /**
 	@brief The SymbolSearchDialog class
@@ -50,6 +54,8 @@ class SymbolSearchDialog : public QDialog
 
 	private:
 		void search();
+		void browse(const std::function<QTreeWidgetItem *(
+						QTreeWidgetItem *, const SymbolIndex::Entry &)> &add);
 		static QString lastQuery();
 		static void keepQuery(const QString &query);
 

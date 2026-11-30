@@ -118,6 +118,32 @@ class tst_symbolindex : public QObject
 			QVERIFY(!found.at(1).isWirable());
 		}
 
+		void foundInAnyLanguageAndByFolder()
+		{
+			QTemporaryDir dir;
+			QVERIFY(write(dir.path(), QStringLiteral("contacts/aux/no.elmt"),
+						  QStringLiteral("<name lang=\"en\">Simple contact</name>"
+										 "<name lang=\"it\">Contatto semplice (NO)</name>")));
+			QFile folder(dir.path() + QStringLiteral("/contacts/aux/qet_directory"));
+			QVERIFY(folder.open(QIODevice::WriteOnly));
+			folder.write("<qet-directory><names><name lang=\"en\">Auxiliary contacts</name>"
+						 "<name lang=\"it\">Contatti ausiliari</name></names></qet-directory>");
+			folder.close();
+				//A regional language takes the names of its base language
+			auto entries = SymbolIndex::scan({{QStringLiteral("common://"), dir.path()}},
+											 QStringLiteral("it_IT"));
+			QCOMPARE(entries.size(), 1);
+			QCOMPARE(entries.first().name, QStringLiteral("Contatto semplice (NO)"));
+			QCOMPARE(entries.first().folder_names,
+					 (QStringList{QStringLiteral("contacts"), QStringLiteral("Contatti ausiliari")}));
+				//In English, still found by its Italian name or folder
+			entries = SymbolIndex::scan({{QStringLiteral("common://"), dir.path()}},
+										QStringLiteral("en"));
+			QCOMPARE(entries.first().name, QStringLiteral("Simple contact"));
+			QCOMPARE(SymbolIndex::search(entries, QStringLiteral("contatto")).size(), 1);
+			QCOMPARE(SymbolIndex::search(entries, QStringLiteral("ausiliari")).size(), 1);
+		}
+
 		void theNameMatchesComeFirst()
 		{
 			const QList<SymbolIndex::Entry> entries {

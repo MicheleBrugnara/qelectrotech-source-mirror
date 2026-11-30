@@ -22,6 +22,8 @@
 #include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
+#include <QHash>
+#include <QPair>
 #include <QRegularExpression>
 
 #include <algorithm>
@@ -38,17 +40,27 @@ namespace SymbolIndex
 		return text.toLower().remove(separators);
 	}
 
+	namespace
+	{
+		const QRegularExpression &nameRx()
+		{
+			static const QRegularExpression rx(
+						QStringLiteral("<name\\s+lang=\"([^\"]*)\"\\s*>([^<]*)</name>"));
+			return rx;
+		}
+	}
+
 	/**
 		@return the name the start of the definition @p definition gives in
-		the language @p lang, else in English, else its first name
+		the language @p lang ("it_IT"), else in its base language ("it"),
+		else in English, else its first name
 	*/
 	QString nameIn(const QByteArray &definition, const QString &lang)
 	{
-		static const QRegularExpression name_rx(
-					QStringLiteral("<name\\s+lang=\"([^\"]*)\"\\s*>([^<]*)</name>"));
 		const QString text = QString::fromUtf8(definition);
-		QString first, english;
-		auto it = name_rx.globalMatch(text);
+		const QString base = lang.section(QLatin1Char('_'), 0, 0);
+		QString first, english, in_base;
+		auto it = nameRx().globalMatch(text);
 		while (it.hasNext()) {
 			const auto match = it.next();
 			const QString value = match.captured(2).trimmed();
@@ -56,12 +68,32 @@ namespace SymbolIndex
 				continue;
 			if (match.captured(1) == lang)
 				return value;
+			if (match.captured(1) == base && in_base.isEmpty())
+				in_base = value;
 			if (match.captured(1) == QLatin1String("en"))
 				english = value;
 			if (first.isEmpty())
 				first = value;
 		}
+		if (!in_base.isEmpty())
+			return in_base;
 		return english.isEmpty() ? first : english;
+	}
+
+	/**
+		@return every name, in any language, the definition @p definition
+		gives: "contatto" finds a contact whatever language QET is in
+	*/
+	QStringList allNames(const QByteArray &definition)
+	{
+		QStringList names;
+		auto it = nameRx().globalMatch(QString::fromUtf8(definition));
+		while (it.hasNext()) {
+			const QString value = it.next().captured(2).trimmed();
+			if (!value.isEmpty() && !names.contains(value))
+				names << value;
+		}
+		return names;
 	}
 
 	/**
@@ -75,6 +107,24 @@ namespace SymbolIndex
 			const QDir base(root.directory);
 			if (root.directory.isEmpty() || !base.exists())
 				continue;
+				//The name of each folder, read once, and all its names
+			QHash<QString, QPair<QString, QString>> folders;
+			auto folderOf = [&](const QString &relative) {
+				auto known = folders.constFind(relative);
+				if (known != folders.constEnd())
+					return known.value();
+				QFile file(base.filePath(relative + QStringLiteral("/qet_directory")));
+				QByteArray definition;
+				if (file.open(QIODevice::ReadOnly))
+					definition = file.readAll();
+				QString name = nameIn(definition, lang);
+				if (name.isEmpty())
+					name = QFileInfo(relative).fileName();
+				const QPair<QString, QString> folder{
+					name, allNames(definition).join(QLatin1Char(' '))};
+				folders.insert(relative, folder);
+				return folder;
+			};
 			QDirIterator it(root.directory, {QStringLiteral("*.elmt")},
 							QDir::Files, QDirIterator::Subdirectories);
 			while (it.hasNext()) {
@@ -93,9 +143,23 @@ namespace SymbolIndex
 				if (entry.name.isEmpty())
 					entry.name = QFileInfo(relative).completeBaseName();
 				entry.terminals = int(head.count("<terminal "));
+				QStringList folder_words;
+				if (entry.folder != QLatin1String(".")) {
+					const QStringList parts = entry.folder.split(QLatin1Char('/'));
+					for (int i = 1; i <= parts.size(); ++i) {
+						const auto folder = folderOf(parts.mid(0, i).join(QLatin1Char('/')));
+						entry.folder_names << folder.first;
+						folder_words << folder.second;
+					}
+				}
+				const QString names = allNames(head).join(QLatin1Char(' '));
 				entry.key = simplified(entry.name + relative)
 						+ QLatin1Char(' ') + entry.name.toLower()
-						+ QLatin1Char(' ') + relative.toLower();
+						+ QLatin1Char(' ') + relative.toLower()
+						+ QLatin1Char(' ') + names.toLower()
+						+ QLatin1Char(' ') + simplified(names)
+						+ QLatin1Char(' ') + entry.folder_names.join(QLatin1Char(' ')).toLower()
+						+ QLatin1Char(' ') + folder_words.join(QLatin1Char(' ')).toLower();
 				entries.append(entry);
 			}
 		}
