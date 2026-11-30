@@ -24,7 +24,8 @@ bool LogicalModel::Device::operator==(const Device &o) const
 {
 	return uuid == o.uuid && label == o.label && symbol == o.symbol
 		&& name == o.name && description == o.description
-		&& pins == o.pins && placed == o.placed && section == o.section;
+		&& pins == o.pins && placed == o.placed && section == o.section
+		&& master == o.master;
 }
 
 int LogicalModel::indexOf(const QUuid &device) const
@@ -33,6 +34,20 @@ int LogicalModel::indexOf(const QUuid &device) const
 		if (devices.at(i).uuid == device)
 			return i;
 	return -1;
+}
+
+/**
+	@return the contacts of the coil @p master, components of the model
+*/
+QList<QUuid> LogicalModel::contactsOf(const QUuid &master) const
+{
+	QList<QUuid> contacts;
+	if (master.isNull())
+		return contacts;
+	for (const Device &device : devices)
+		if (device.master == master)
+			contacts.append(device.uuid);
+	return contacts;
 }
 
 /**
@@ -90,6 +105,9 @@ void LogicalModel::removeDevice(const QUuid &device)
 	const int potential = indexOfPotential(device);
 	if (potential >= 0)
 		potentials.removeAt(potential);
+	for (Device &contact : devices)
+		if (contact.master == device)
+			contact.master = QUuid();
 	for (int i = connections.size() - 1; i >= 0; --i)
 		if (connections.at(i).from.device == device
 			|| connections.at(i).to.device == device)
@@ -204,6 +222,8 @@ QDomElement LogicalModel::toXml(QDomDocument &document) const
 			e.setAttribute(QStringLiteral("placed"), device.placed.toString());
 		if (!device.section.isEmpty())
 			e.setAttribute(QStringLiteral("section"), device.section);
+		if (!device.master.isNull())
+			e.setAttribute(QStringLiteral("master"), device.master.toString());
 		for (const QString &pin : device.pins) {
 			QDomElement p = document.createElement(QStringLiteral("pin"));
 			p.setAttribute(QStringLiteral("name"), pin);
@@ -248,6 +268,7 @@ LogicalModel LogicalModel::fromXml(const QDomElement &element)
 		device.description = e.attribute(QStringLiteral("description"));
 		device.placed = QUuid(e.attribute(QStringLiteral("placed")));
 		device.section = e.attribute(QStringLiteral("section"));
+		device.master = QUuid(e.attribute(QStringLiteral("master")));
 		for (QDomElement p = e.firstChildElement(QStringLiteral("pin")); !p.isNull();
 			 p = p.nextSiblingElement(QStringLiteral("pin")))
 			device.pins.append(p.attribute(QStringLiteral("name")));

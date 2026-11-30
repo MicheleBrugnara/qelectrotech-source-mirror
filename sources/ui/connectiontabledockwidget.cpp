@@ -640,6 +640,30 @@ void ConnectionTableDockWidget::reload()
 		element_item->setExpanded(expanded.contains(device));
 	}
 
+		//The contacts of a coil under it, drawn or to place
+	QHash<QUuid, QTreeWidgetItem *> components;
+	for (auto it = m_rows.constBegin(); it != m_rows.constEnd(); ++it)
+		if (it.value().pin.isEmpty() && model.indexOfPotential(it.value().device) < 0)
+			components.insert(it.value().device, it.key());
+	QHash<QTreeWidgetItem *, int> contacts;
+	for (auto it = components.constBegin(); it != components.constEnd(); ++it) {
+		QTreeWidgetItem *coil = components.value(
+					ConnectionTable::coilOf(m_project, it.key()));
+		QTreeWidgetItem *contact = it.value();
+		if (!coil || coil == contact)
+			continue;
+		if (QTreeWidgetItem *parent = contact->parent())
+			parent->removeChild(contact);
+		else
+			m_tree->takeTopLevelItem(m_tree->indexOfTopLevelItem(contact));
+		coil->addChild(contact);
+		contact->setToolTip(NameColumn, tr("Contact of %1, linked to it once both "
+										   "are drawn").arg(coil->text(NameColumn)));
+		contacts[coil] += 1;
+	}
+	for (auto it = contacts.constBegin(); it != contacts.constEnd(); ++it)
+		it.key()->setText(ConnectedColumn, tr("%n contact(s)", nullptr, it.value()));
+
 	openGroups();
 	for (int column = 0; column < ColumnCount; ++column)
 		m_tree->resizeColumnToContents(column);
@@ -982,10 +1006,13 @@ void ConnectionTableDockWidget::onContextMenu(const QPoint &pos)
 		connect(pins, &QAction::triggered, this, [this, device]() {
 			editPins(device);
 		});
-		QAction *again = menu.addAction(QET::Icons::Add, tr("Add another like this"));
-		connect(again, &QAction::triggered, this, [this, device]() {
-			duplicateDevice(device);
-		});
+			//A contact is added from its coil
+		if (ConnectionTable::coilOf(m_project, device).isNull()) {
+			QAction *again = menu.addAction(QET::Icons::Add, tr("Add another like this"));
+			connect(again, &QAction::triggered, this, [this, device]() {
+				duplicateDevice(device);
+			});
+		}
 		QAction *label = menu.addAction(QET::Icons::EditRename, tr("Rename component..."));
 		connect(label, &QAction::triggered, this, [this, device]() {
 			renameDevice(device);
@@ -993,6 +1020,19 @@ void ConnectionTableDockWidget::onContextMenu(const QPoint &pos)
 		QAction *remove = menu.addAction(QET::Icons::EditDelete, tr("Delete component"));
 		connect(remove, &QAction::triggered, this, [this, device]() {
 			ConnectionTable::removeDevice(m_project, device);
+		});
+	}
+	if (end.pin.isEmpty() && potential < 0
+		&& ConnectionTable::isCoil(m_project, end.device)) {
+		menu.addSeparator();
+		const QUuid coil = end.device;
+		QAction *open = menu.addAction(QET::Icons::Add, tr("Add normally open contact"));
+		connect(open, &QAction::triggered, this, [this, coil]() {
+			addContact(coil, false);
+		});
+		QAction *closed = menu.addAction(QET::Icons::Add, tr("Add normally closed contact"));
+		connect(closed, &QAction::triggered, this, [this, coil]() {
+			addContact(coil, true);
 		});
 	}
 	if (end.pin.isEmpty() && potential < 0) {
@@ -1328,6 +1368,26 @@ void ConnectionTableDockWidget::duplicateDevice(const QUuid &device)
 	reload();
 	if (QTreeWidgetItem *row = itemOf(copy)) {
 		row->setExpanded(true);
+		m_tree->setCurrentItem(row);
+		m_tree->scrollToItem(row);
+	}
+}
+
+/**
+	@brief ConnectionTableDockWidget::addContact
+	Add a contact, normally open or @p closed, of the coil @p coil, to
+	place, and show it under the coil
+*/
+void ConnectionTableDockWidget::addContact(const QUuid &coil, bool closed)
+{
+	QString error;
+	const QUuid contact = ConnectionTable::addContact(m_project, coil, closed, &error);
+	if (contact.isNull()) {
+		tell(error);
+		return;
+	}
+	reload();
+	if (QTreeWidgetItem *row = itemOf(contact)) {
 		m_tree->setCurrentItem(row);
 		m_tree->scrollToItem(row);
 	}

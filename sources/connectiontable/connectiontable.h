@@ -106,6 +106,18 @@ namespace ConnectionTable
 	bool renameSection(QETProject *project, const QString &from, const QString &to);
 	bool removeSection(QETProject *project, const QString &section);
 	bool setDevicePins(QETProject *project, const QUuid &device, const QStringList &pins);
+		/// Whether @p device, a component or a symbol drawn, is a coil:
+		/// its symbol is a master that contacts are linked to
+	bool isCoil(QETProject *project, const QUuid &device);
+		/// The coil that @p device is a contact of, else a null uuid
+	QUuid coilOf(QETProject *project, const QUuid &device);
+		/// The contacts of the coil @p coil: the components added for it
+		/// and the symbols drawn linked to it
+	QList<QUuid> contactsOf(QETProject *project, const QUuid &coil);
+		/// Add a normally open (or, @p closed, closed) contact of the coil
+		/// @p coil, to place: linked to the coil once both are drawn
+	QUuid addContact(QETProject *project, const QUuid &coil, bool closed,
+					 QString *error = nullptr);
 
 	DiagramEventAddElement *beginPlacing(QETProject *project, const QUuid &device,
 										 Diagram *diagram, const QPointF &pos);

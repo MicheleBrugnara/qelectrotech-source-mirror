@@ -29149,6 +29149,18 @@ Come vuoi posizionarle?</translation>
         <translation>Impossibile aggiungere il simbolo al progetto.</translation>
     </message>
     <message>
+        <source>This is not a coil.</source>
+        <translation type="unfinished">Questa non è una bobina.</translation>
+    </message>
+    <message>
+        <source>Add a normally open contact of %1</source>
+        <translation type="unfinished">Aggiungi un contatto NA di %1</translation>
+    </message>
+    <message>
+        <source>Add a normally closed contact of %1</source>
+        <translation type="unfinished">Aggiungi un contatto NC di %1</translation>
+    </message>
+    <message>
         <source>The project is read only.</source>
         <translation type="unfinished">Il progetto è in sola lettura.</translation>
     </message>
@@ -38323,6 +38335,25 @@ si possono utilizzare le seguenti variabili:
         <translation type="unfinished">
             <numerusform>%n morsetto</numerusform>
             <numerusform>%n morsetti</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Add normally open contact</source>
+        <translation type="unfinished">Aggiungi contatto NA</translation>
+    </message>
+    <message>
+        <source>Add normally closed contact</source>
+        <translation type="unfinished">Aggiungi contatto NC</translation>
+    </message>
+    <message>
+        <source>Contact of %1, linked to it once both are drawn</source>
+        <translation type="unfinished">Contatto di %1, collegato quando sono disegnati entrambi</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n contact(s)</source>
+        <translation type="unfinished">
+            <numerusform>%n contatto</numerusform>
+            <numerusform>%n contatti</numerusform>
         </translation>
     </message>
     <message>

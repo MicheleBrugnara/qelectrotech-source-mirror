@@ -1029,6 +1029,141 @@ namespace ConnectionTable
 		return true;
 	}
 
+	namespace
+	{
+		const char *const no_contact = "common://10_electric/10_allpole/"
+			"310_relays_contactors_contacts/02_contacts_cross_referencing/"
+			"01_auxiliary_contacts/con_simple.elmt";
+		const char *const nc_contact = "common://10_electric/10_allpole/"
+			"310_relays_contactors_contacts/02_contacts_cross_referencing/"
+			"01_auxiliary_contacts/con_simple_nf.elmt";
+
+			/// The coil or contacts to link @p placed to, drawn: its coil
+			/// if it is a contact, its contacts if it is a coil
+		QList<Element *> partnersOf(QETProject *project, const LogicalModel &model,
+									const LogicalModel::Device &component,
+									Element *placed)
+		{
+			QList<Element *> partners;
+			QList<QUuid> wanted = model.contactsOf(component.uuid);
+			if (!component.master.isNull())
+				wanted.prepend(component.master);
+			for (const QUuid &uuid : wanted) {
+				Element *partner = drawnAs(project, uuid);
+				if (partner && partner != placed && !partners.contains(partner)
+					&& LinkElementCommand::isLinkable(placed, partner))
+					partners.append(partner);
+			}
+			return partners;
+		}
+	}
+
+	bool isCoil(QETProject *project, const QUuid &device)
+	{
+		if (!project || device.isNull())
+			return false;
+		const LogicalModel &model = project->logicalModel();
+		const int index = model.indexOf(device);
+		if (index >= 0 && model.devices.at(index).placed.isNull()) {
+			const ElementsLocation location(model.devices.at(index).symbol, project);
+			if (!location.exist())
+				return false;
+			const QDomElement xml = location.xml();
+			if (xml.attribute(QStringLiteral("link_type")) != QLatin1String("master"))
+				return false;
+				//A PLC takes PLC inputs and outputs, not contacts
+			const QDomElement kinds = xml.firstChildElement(QStringLiteral("kindInformations"));
+			for (QDomElement kind = kinds.firstChildElement(QStringLiteral("kindInformation"));
+				 !kind.isNull();
+				 kind = kind.nextSiblingElement(QStringLiteral("kindInformation")))
+				if (kind.attribute(QStringLiteral("name")) == QLatin1String("type"))
+					return kind.text() != QLatin1String("plc");
+			return true;
+		}
+		Element *drawn = drawnAs(project, device);
+		return drawn && drawn->linkType() == Element::Master
+			&& drawn->elementData().m_master_type != ElementData::PLC;
+	}
+
+	QUuid coilOf(QETProject *project, const QUuid &device)
+	{
+		if (!project)
+			return QUuid();
+		const LogicalModel &model = project->logicalModel();
+		const int index = model.indexOf(device);
+		if (index >= 0 && !model.devices.at(index).master.isNull())
+			return model.devices.at(index).master;
+		Element *drawn = drawnAs(project, device);
+		if (drawn && drawn->linkType() == Element::Slave
+			&& !drawn->linkedElements().isEmpty()) {
+			Element *coil = drawn->linkedElements().first();
+			const int placed = model.indexOfPlaced(coil->uuid());
+			return placed >= 0 ? model.devices.at(placed).uuid : coil->uuid();
+		}
+		return QUuid();
+	}
+
+	QList<QUuid> contactsOf(QETProject *project, const QUuid &coil)
+	{
+		QList<QUuid> contacts;
+		if (!project || coil.isNull())
+			return contacts;
+		const LogicalModel &model = project->logicalModel();
+		contacts = model.contactsOf(coil);
+		if (Element *drawn = drawnAs(project, coil)) {
+			if (drawn->linkType() == Element::Master && coil != drawn->uuid())
+				for (const QUuid &uuid : model.contactsOf(drawn->uuid()))
+					if (!contacts.contains(uuid))
+						contacts.append(uuid);
+			for (Element *contact : drawn->linkedElements()) {
+				const int placed = model.indexOfPlaced(contact->uuid());
+				const QUuid uuid = placed >= 0 ? model.devices.at(placed).uuid
+											   : contact->uuid();
+				if (!contacts.contains(uuid))
+					contacts.append(uuid);
+			}
+		}
+		return contacts;
+	}
+
+	QUuid addContact(QETProject *project, const QUuid &coil, bool closed,
+					 QString *error)
+	{
+		if (!isCoil(project, coil)) {
+			fail(error, QObject::tr("This is not a coil."));
+			return QUuid();
+		}
+		if (project->isReadOnly()) {
+			fail(error, QObject::tr("The project is read only."));
+			return QUuid();
+		}
+		ElementsLocation symbol(QString::fromLatin1(closed ? nc_contact
+														   : no_contact));
+		const ElementsLocation imported = project->importElement(symbol);
+		if (!imported.exist()) {
+			fail(error, QObject::tr("The symbol could not be added to the project."));
+			return QUuid();
+		}
+		const LogicalModel &before = project->logicalModel();
+		LogicalModel::Device device;
+		device.uuid = QUuid::createUuid();
+		device.label = deviceLabel(project, coil);
+		device.symbol = imported.collectionPath(true);
+		device.name = imported.name();
+		device.pins = PinNames::pinsOf(imported.xml());
+		device.master = coil;
+		const int index = before.indexOf(coil);
+		if (index >= 0)
+			device.section = before.devices.at(index).section;
+
+		LogicalModel after = before;
+		after.devices.append(device);
+		push(project, after, closed
+			 ? QObject::tr("Add a normally closed contact of %1").arg(device.label)
+			 : QObject::tr("Add a normally open contact of %1").arg(device.label));
+		return device.uuid;
+	}
+
 	/**
 		@brief beginPlacing
 		@return the placing of the component @p device on @p diagram, for
@@ -1056,9 +1191,10 @@ namespace ConnectionTable
 	/**
 		@brief finishPlacing
 		The symbol @p placed was dropped for the component @p device: it
-		takes its label, the component is drawn as it from now on, and each
+		takes its label, the component is drawn as it from now on, each
 		connection whose other end is drawn on the same folio becomes a
-		wire. All as steps of @p undo, the placing.
+		wire, and a contact is linked to its coil if drawn (or a coil to
+		its contacts). All as steps of @p undo, the placing.
 	*/
 	void finishPlacing(Element *placed, const QUuid &device, QUndoCommand *undo)
 	{
@@ -1103,6 +1239,11 @@ namespace ConnectionTable
 			addWire(here, there, diagram, undo);
 			after.disconnect(mine, other);
 		}
+			//A contact to its coil, a coil to its contacts, as QET does
+		const QList<Element *> partners = partnersOf(project, before, component,
+													 placed);
+		if (!partners.isEmpty())
+			(new LinkElementCommand(placed, undo))->setLink(partners);
 		new SetLogicalModelCommand(project, before, after, QString(), undo);
 	}
 }

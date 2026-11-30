@@ -482,6 +482,75 @@ class tst_connectiontable : public QObject
 			QCOMPARE(table.itemOf(coil)->text(ConnectionTableDockWidget::FolioColumn),
 					 QStringLiteral("to place"));
 		}
+
+		void aContactIsLinkedToItsCoil()
+		{
+			QETProject project;
+			Diagram *folio = project.addNewDiagram();
+			QDomDocument definition;
+			QVERIFY(definition.setContent(QString(
+				R"(<definition type="element" link_type="master" uuid="%1" width="60" height="60" hotspot_x="30" hotspot_y="30">
+<names><name lang="en">relay</name></names>
+<kindInformations><kindInformation name="type">coil</kindInformation></kindInformations>
+<description><line x1="-10" y1="-10" x2="10" y2="10"/>%2%3</description></definition>)")
+				.arg(QUuid::createUuid().toString(),
+					 terminal(0, -20, QStringLiteral("n"), QStringLiteral("A1")),
+					 terminal(0, 20, QStringLiteral("s"), QStringLiteral("A2")))));
+			QVERIFY(project.embeddedElementCollection()->addElementDefinition(
+						QStringLiteral("import"), QStringLiteral("relay"),
+						definition.documentElement()));
+			defineAll(&project);
+			const QUuid coil = ConnectionTable::addDevice(
+						&project, location(&project, QStringLiteral("relay")), QStringLiteral("-K1"));
+			const QUuid plc = ConnectionTable::addDevice(
+						&project, location(&project, QStringLiteral("plc")), QStringLiteral("-A1"));
+			QVERIFY(ConnectionTable::isCoil(&project, coil));
+			QVERIFY(!ConnectionTable::isCoil(&project, plc));
+
+			QString error;
+			const QUuid contact = ConnectionTable::addContact(&project, coil, false, &error);
+			QVERIFY2(!contact.isNull(), qPrintable(error));
+			QVERIFY(ConnectionTable::addContact(&project, plc, false).isNull());
+			QCOMPARE(ConnectionTable::coilOf(&project, contact), coil);
+			QCOMPARE(ConnectionTable::contactsOf(&project, coil), QList<QUuid>{contact});
+			const LogicalModel::Device added = project.logicalModel().devices.at(
+						project.logicalModel().indexOf(contact));
+			QCOMPARE(added.label, QStringLiteral("-K1"));
+
+				//Listed under its coil
+			ConnectionTableDockWidget table;
+			table.setProject(&project);
+			QVERIFY(table.itemOf(contact));
+			QCOMPARE(table.itemOf(contact)->parent(), table.itemOf(coil));
+
+				//Both placed: linked as a contact of its coil
+			auto drop = [&project](const QUuid &device, const QPointF &pos) -> Element * {
+				const LogicalModel &model = project.logicalModel();
+				int state = 0;
+				Element *element = ElementFactory::Instance()->createElement(
+							ElementsLocation(model.devices.at(model.indexOf(device)).symbol,
+											 &project),
+							nullptr, &state);
+				if (state || !element) return nullptr;
+				project.diagrams().first()->addItem(element);
+				element->setPos(pos);
+				auto *undo = new QUndoCommand(QStringLiteral("place"));
+				ConnectionTable::finishPlacing(element, device, undo);
+				project.undoStack()->push(undo);
+				return element;
+			};
+			Element *coil_symbol = drop(coil, QPointF(100, 100));
+			QVERIFY(coil_symbol);
+			Element *contact_symbol = drop(contact, QPointF(300, 100));
+			QVERIFY(contact_symbol);
+			QCOMPARE(contact_symbol->linkType(), Element::Slave);
+			QCOMPARE(contact_symbol->linkedElements(), QList<Element *>{coil_symbol});
+			QCOMPARE(ConnectionTable::coilOf(&project, contact), coil);
+
+			project.undoStack()->undo();
+			QVERIFY(coil_symbol->linkedElements().isEmpty());
+			Q_UNUSED(folio)
+		}
 };
 
 QET_APP_TEST_MAIN(tst_connectiontable)

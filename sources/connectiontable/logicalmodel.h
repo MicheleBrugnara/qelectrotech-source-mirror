@@ -41,7 +41,8 @@
 	@code
 	<logicaldevices>
 	  <device uuid="{...}" label="-A1" symbol="embed://import/cpu.elmt"
-			  name="CPU 1214C" description="" placed="{element uuid}">
+			  name="CPU 1214C" description="" placed="{element uuid}"
+			  master="{coil, for a contact}">
 	    <pin name="I0.0"/>
 	  </device>
 	  <connection from="{...}" from_pin="I0.0" to="{...}" to_pin="1"/>
@@ -64,6 +65,9 @@ class LogicalModel
 			QStringList pins;      ///< its terminals' names
 			QUuid placed;          ///< the symbol drawn for it, once placed
 			QString section;       ///< where it is listed, "Panel/Supply"
+				/// The coil it is a contact of, a component of the model
+				/// or a symbol drawn, by uuid: linked to it once placed
+			QUuid master;
 
 			bool operator==(const Device &o) const;
 			bool operator!=(const Device &o) const {return !(*this == o);}
@@ -114,6 +118,7 @@ class LogicalModel
 
 		int indexOf(const QUuid &device) const;
 		int indexOfPlaced(const QUuid &element) const;
+		QList<QUuid> contactsOf(const QUuid &master) const;
 		QList<Connection> connectionsOf(const End &end) const;
 		bool connect(const End &a, const End &b);
 		void disconnect(const End &a, const End &b);

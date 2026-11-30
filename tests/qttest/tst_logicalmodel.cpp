@@ -88,6 +88,28 @@ class tst_logicalmodel : public QObject
 			QCOMPARE(model.connections.size(), 1);
 		}
 
+		void aContactKeepsItsCoil()
+		{
+			LogicalModel model = sample();
+			const QUuid coil = model.devices.at(1).uuid;
+			LogicalModel::Device contact;
+			contact.uuid = QUuid::createUuid();
+			contact.label = QStringLiteral("-K1");
+			contact.symbol = QStringLiteral("embed://import/no.elmt");
+			contact.master = coil;
+			model.devices << contact;
+			QCOMPARE(model.contactsOf(coil), QList<QUuid>{contact.uuid});
+
+			QDomDocument document;
+			document.appendChild(model.toXml(document));
+			QVERIFY(LogicalModel::fromXml(document.documentElement()) == model);
+
+				//Its coil removed, it is a contact of nothing
+			model.removeDevice(coil);
+			QVERIFY(model.devices.last().master.isNull());
+			QVERIFY(model.contactsOf(coil).isEmpty());
+		}
+
 		void twoEndsAreConnectedOnce()
 		{
 			LogicalModel model = sample();
