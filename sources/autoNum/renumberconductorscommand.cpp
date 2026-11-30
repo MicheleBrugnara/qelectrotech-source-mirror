@@ -66,14 +66,28 @@ bool hasPlantCounter(const NumerotationContext &nc)
 RenumberConductorsCommand::Plan RenumberConductorsCommand::plan(
 		QETProject *project, const QString &scheme, const QList<Diagram *> &folios)
 {
-	Plan plan;
 	if (!project) {
+		return Plan();
+	}
+	return plan(project, scheme, folios, project->conductorAutoNum(scheme));
+}
+
+/**
+	@brief RenumberConductorsCommand::plan
+	@return what renumbering the wires of @p folios with @p rule would do,
+	the conductor numbering @p scheme taking @p rule: the definition of a
+	numbering being created or redefined in the same undo step. Empty when
+	@p rule is.
+*/
+RenumberConductorsCommand::Plan RenumberConductorsCommand::plan(
+		QETProject *project, const QString &scheme,
+		const QList<Diagram *> &folios, const NumerotationContext &rule)
+{
+	Plan plan;
+	if (!project || rule.isEmpty()) {
 		return plan;
 	}
 	plan.old_context = project->conductorAutoNum(scheme);
-	if (plan.old_context.isEmpty()) {
-		return plan;
-	}
 
 		//The chosen folios, in the project's order, built
 	const QSet<Diagram *> chosen(folios.begin(), folios.end());
@@ -111,7 +125,7 @@ RenumberConductorsCommand::Plan RenumberConductorsCommand::plan(
 	plan.potentials = potentials.size();
 
 		//A plant counter numbers each plant apart: numbers clash only there
-	const bool per_plant = hasPlantCounter(plan.old_context);
+	const bool per_plant = hasPlantCounter(rule);
 	const auto key = [per_plant](Diagram *folio, const QString &text) {
 		return per_plant ? folio->border_and_titleblock.plant() + QChar(0x1f) + text : text;
 	};
@@ -161,7 +175,7 @@ RenumberConductorsCommand::Plan RenumberConductorsCommand::plan(
 	}
 
 		//The rest, numbered from the start
-	NumerotationContext context = autonum::resetContextCounters(plan.old_context);
+	NumerotationContext context = autonum::resetContextCounters(rule);
 	QHash<QString, QStringList> plant_counts;
 	Diagram *folio = nullptr;
 	for (int i = 0 ; i < potentials.size() ; ++i) {
@@ -235,8 +249,11 @@ void RenumberConductorsCommand::apply(bool use_new)
 	if (!m_project) {
 		return;
 	}
-	m_project->addConductorAutoNum(m_scheme, use_new ? m_plan.new_context
-													 : m_plan.old_context);
+		//A numbering made in the same undo step had no definition before
+	if (use_new || !m_plan.old_context.isEmpty()) {
+		m_project->addConductorAutoNum(m_scheme, use_new ? m_plan.new_context
+														 : m_plan.old_context);
+	}
 	const auto &counts = use_new ? m_plan.new_plant_counters : m_plan.old_plant_counters;
 	for (auto it = counts.constBegin() ; it != counts.constEnd() ; ++it)
 		m_project->setConductorPlantCounter(m_scheme, it.key(), it.value());

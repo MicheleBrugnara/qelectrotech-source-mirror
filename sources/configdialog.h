@@ -18,7 +18,11 @@
 #ifndef CONFIG_DIALOG_H
 #define CONFIG_DIALOG_H
 #include <QDialog>
+#include <QList>
+#include <QPointer>
 class ConfigPage;
+class QLabel;
+class QLineEdit;
 class QListWidget;
 class QListWidgetItem;
 class QStackedWidget;
@@ -47,15 +51,26 @@ class ConfigDialog : public QDialog {
 		void addPage(ConfigPage *);
 		void setCurrentPage(const int index);
 	
+	private slots:
+		void search(const QString &text);
+		void showFound();
+		void nextFound();
+
 	private:
 		void buildPagesList();
 		void addPageToList(ConfigPage *);
+		void clearHighlight();
 	
 	// attributes
 	private:
 		QListWidget *pages_list;
 		QStackedWidget *pages_widget;
 		QDialogButtonBox *buttons;
+		QLineEdit *m_search = nullptr;
+		QLabel *m_search_result = nullptr;
+			/// Settings found on the current page, highlighted
+		QList<QPointer<QWidget>> m_found;
+		int m_found_index = -1;
 
 
 

@@ -19,9 +19,25 @@ jobs:
   linux:
     name: Build and test (Qt 6, Debug)
     runs-on: ubuntu-latest
-    container: ubuntu:26.04
+    container:
+      image: ubuntu:26.04
+      # The runner's own SDKs, mounted so the first step can delete them:
+      # a Debug build with every test program linking the whole
+      # application fills the runner's disk otherwise ("No space left on
+      # device"). Nothing here uses them.
+      volumes:
+        - /usr/share/dotnet:/runner-free/dotnet
+        - /usr/local/lib/android:/runner-free/android
+        - /opt/ghc:/runner-free/ghc
+        - /opt/hostedtoolcache:/runner-free/toolcache
 
     steps:
+      - name: Free disk space on the runner
+        run: |
+          df -h /
+          rm -rf /runner-free/*/* || true
+          df -h /
+
       - name: Install build and test dependencies
         run: |
           apt-get update

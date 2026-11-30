@@ -282,6 +282,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/conductorsegmentprofile.h
   ${QET_DIR}/sources/configdialog.cpp
   ${QET_DIR}/sources/configdialog.h
+  ${QET_DIR}/sources/settingssearch.cpp
+  ${QET_DIR}/sources/settingssearch.h
   ${QET_DIR}/sources/createdxf.cpp
   ${QET_DIR}/sources/createdxf.h
   ${QET_DIR}/sources/dxfexport.cpp
@@ -444,6 +446,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/devicetype/devicetypecheck.h
   ${QET_DIR}/sources/devicetype/devicetypeplacement.cpp
   ${QET_DIR}/sources/devicetype/devicetypeplacement.h
+  ${QET_DIR}/sources/autoNum/numberall.cpp
+  ${QET_DIR}/sources/autoNum/numberall.h
   ${QET_DIR}/sources/autoNum/renumberconductorscommand.cpp
   ${QET_DIR}/sources/autoNum/renumberconductorscommand.h
   ${QET_DIR}/sources/autoNum/renumberelementscommand.cpp
@@ -470,6 +474,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/autoNum/ui/folioautonumbering.h
   ${QET_DIR}/sources/autoNum/ui/formulaautonumberingw.cpp
   ${QET_DIR}/sources/autoNum/ui/formulaautonumberingw.h
+  ${QET_DIR}/sources/autoNum/ui/numberalldialog.cpp
+  ${QET_DIR}/sources/autoNum/ui/numberalldialog.h
   ${QET_DIR}/sources/autoNum/ui/numparteditorw.cpp
   ${QET_DIR}/sources/autoNum/ui/numparteditorw.h
   ${QET_DIR}/sources/autoNum/ui/renumberelementsdialog.cpp

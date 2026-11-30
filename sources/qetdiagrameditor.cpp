@@ -146,6 +146,7 @@
 #include "ui/wiringlistdialog.h"
 #include "ui/terminalnumberingdialog.h"
 #include "ui/cablenumberingdialog.h"
+#include "autoNum/ui/numberalldialog.h"
 #include "toolbarsettings.h"
 #include <QDateTime>
 #include <QDebug>
@@ -1611,6 +1612,15 @@ void QETDiagramEditor::setUpActions()
 	ShortcutManager::instance().registerAction(m_terminal_numbering, "diagrameditor.terminal_numbering", tr("Diagram editors"), QKeySequence());
 	connect(m_terminal_numbering, &QAction::triggered, this, &QETDiagramEditor::slot_terminalNumbering);
 
+	// Number the whole project: every element and wire from a
+	// ready-made style, with a preview, as one undo step
+	m_number_all = new QAction(QET::Icons::AutoNum, tr("Number the whole project..."), this);
+	ShortcutManager::instance().registerAction(m_number_all, "diagrameditor.number_all", tr("Diagram editors"), QKeySequence());
+	m_number_all->setStatusTip(
+		tr("Numbers every element and every wire of the project from a "
+		   "ready-made style, after showing what changes"));
+	connect(m_number_all, &QAction::triggered, this, &QETDiagramEditor::slot_numberAll);
+
 	// Cable numbering: the rule the project numbers its cables with, and
 	// the numbering of every cable of that project at once
 	m_cable_numbering = new QAction(QET::Icons::AutoNum, tr("Cable numbering"), this);
@@ -2658,6 +2668,8 @@ void QETDiagramEditor::setUpMenu()
 		//Everything the project numbers sits here together: the
 		//terminals have come out of the project menu, the cables are
 		//the new one
+	menu_numbering -> addAction(m_number_all);
+	menu_numbering -> addSeparator();
 	menu_numbering -> addAction(m_terminal_numbering);
 	menu_numbering -> addAction(m_cable_numbering);
 
@@ -4371,6 +4383,7 @@ void QETDiagramEditor::slot_updateActions()
 	m_project_wiring_list_view    -> setEnabled(opened_project);
 	m_terminal_numbering          -> setEnabled(editable_project);
 	m_cable_numbering             -> setEnabled(editable_project);
+	m_number_all                  -> setEnabled(editable_project);
 	m_add_cable_list              -> setEnabled(editable_project);
 	m_add_revision_table          -> setEnabled(editable_project);
 	m_add_device_list             -> setEnabled(editable_project);
@@ -6014,6 +6027,19 @@ void QETDiagramEditor::slot_cableNumbering() {
 	if (!project) return;
 
 	CableNumberingDialog dialog(project, this);
+	dialog.exec();
+}
+
+/**
+ * @brief QETDiagramEditor::slot_numberAll
+ * Opens the window numbering every element and wire of the current
+ * project from a ready-made style. The window pushes its own undo step.
+ */
+void QETDiagramEditor::slot_numberAll() {
+	QETProject *project = currentProject();
+	if (!project || project->isReadOnly()) return;
+
+	NumberAllDialog dialog(project, this);
 	dialog.exec();
 }
 

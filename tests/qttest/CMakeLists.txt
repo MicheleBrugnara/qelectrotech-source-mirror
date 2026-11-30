@@ -565,6 +565,9 @@ add_dependencies(tst_duplicatelabels qelectrotech_lrelease)
 # the copy is numbered from its own folio, starting at 1 like the page it was
 # made from, and that folio's counter reads the numbers it has handed out.
 qet_add_app_test(tst_folioautonumcopy tst_folioautonumcopy.cpp)
+# Number the whole project: each prefix counts from 1, one undo step,
+# numbering again follows the new order, a frozen label is kept.
+qet_add_app_test(tst_numberall tst_numberall.cpp)
 # A folio's group and sub-group: named, or its plant and location; title
 # block variables, kept by .qet and .qetdb, absent from older files.
 qet_add_app_test(tst_foliogroup tst_foliogroup.cpp)
@@ -1151,6 +1154,18 @@ add_test(NAME tst_commandsearch COMMAND tst_commandsearch)
 set_tests_properties(tst_commandsearch PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 target_include_directories(tst_commandsearch PRIVATE ${QET_DIR}/sources)
 target_link_libraries(tst_commandsearch PRIVATE Qt::Test Qt::Widgets)
+
+# SettingsSearch: matching the texts of a settings page, tabs included,
+# and bringing a setting found in view.
+add_executable(
+  tst_settingssearch
+  tst_settingssearch.cpp
+  ${QET_DIR}/sources/settingssearch.cpp
+  ${QET_DIR}/sources/settingssearch.h)
+add_test(NAME tst_settingssearch COMMAND tst_settingssearch)
+set_tests_properties(tst_settingssearch PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+target_include_directories(tst_settingssearch PRIVATE ${QET_DIR}/sources)
+target_link_libraries(tst_settingssearch PRIVATE Qt::Test Qt::Widgets)
 
 # ShortcutsConfigPage: icon and menu columns, category filter, finding a
 # command by pressing its key, and the copied list.
