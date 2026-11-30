@@ -56,6 +56,7 @@
 #include "QWidgetAnimation/qwidgetanimation.h"
 #include "autoNum/ui/autonumberingdockwidget.h"
 #include "ui/devicenavigatordockwidget.h"
+#include "ui/connectiontabledockwidget.h"
 #include "ui/checkpaneldockwidget.h"
 #include "ui/toolmenu.h"
 #include "conductornumexport.h"
@@ -358,6 +359,7 @@ QETDiagramEditor::QETDiagramEditor(const QStringList &files, QWidget *parent) :
 	setUpSelectionPropertiesEditor();
 	setUpAutonumberingWidget();
 	setUpDeviceNavigatorDock();
+	setUpConnectionTableDock();
 	setUpCheckPanelDock();
 
 	setUpActions();
@@ -565,6 +567,30 @@ void QETDiagramEditor::setUpDeviceNavigatorDock()
 	connect(m_device_navigator_dock, &QDockWidget::visibilityChanged, this, [this](bool visible) {
 		if (visible && currentProject() && m_device_navigator_dock) {
 			m_device_navigator_dock->setProject(currentProject());
+		}
+	});
+}
+
+/**
+	@brief QETDiagramEditor::setUpConnectionTableDock
+	The Components and connections panel, beside the device navigator,
+	hidden until it is asked for from the Display menu
+*/
+void QETDiagramEditor::setUpConnectionTableDock()
+{
+	m_connection_table_dock = new ConnectionTableDockWidget(this);
+	m_connection_table_dock->setAllowedAreas(Qt::AllDockWidgetAreas);
+	m_connection_table_dock->setFeatures(
+		QDockWidget::DockWidgetClosable |
+		QDockWidget::DockWidgetMovable |
+		QDockWidget::DockWidgetFloatable);
+	addDockWidget(Qt::LeftDockWidgetArea, m_connection_table_dock);
+	tabifyDockWidget(qdw_pa, m_connection_table_dock);
+	m_connection_table_dock->hide();
+
+	connect(m_connection_table_dock, &QDockWidget::visibilityChanged, this, [this](bool visible) {
+		if (visible && m_connection_table_dock) {
+			m_connection_table_dock->setProject(currentProject());
 		}
 	});
 }
@@ -2700,6 +2726,9 @@ void QETDiagramEditor::setUpMenu()
 	if (m_device_navigator_dock) {
 		m_device_navigator_dock->toggleViewAction()->setStatusTip(tr("Show or hide the device navigator"));
 	}
+	if (m_connection_table_dock) {
+		m_connection_table_dock->toggleViewAction()->setStatusTip(tr("Show or hide the table of components and connections"));
+	}
 	if (m_check_panel_dock) {
 		m_check_panel_dock->toggleViewAction()->setStatusTip(tr("Show or hide the Check panel"));
 	}
@@ -2728,6 +2757,9 @@ void QETDiagramEditor::setUpMenu()
 	menu_affichage -> addAction(m_background_color_button->darkModeAction());
 	if (m_device_navigator_dock) {
 		menu_affichage -> addAction(m_device_navigator_dock->toggleViewAction());
+	}
+	if (m_connection_table_dock) {
+		menu_affichage -> addAction(m_connection_table_dock->toggleViewAction());
 	}
 	if (m_check_panel_dock) {
 		menu_affichage -> addAction(m_check_panel_dock->toggleViewAction());
@@ -3581,6 +3613,9 @@ bool QETDiagramEditor::addProject(QETProject *project, bool update_panel)
 		m_autonumbering_dock->setProject(project, project_view);
 		if (m_device_navigator_dock && m_device_navigator_dock->isVisible()) {
 			m_device_navigator_dock->setProject(project);
+		}
+		if (m_connection_table_dock && m_connection_table_dock->isVisible()) {
+			m_connection_table_dock->setProject(project);
 		}
 		if (m_check_panel_dock && m_check_panel_dock->isVisible()) {
 			m_check_panel_dock->setProject(project);
@@ -5613,6 +5648,9 @@ void QETDiagramEditor::subWindowActivated(QMdiSubWindow *subWindows)
 	updateWindowModifiedState();
 	if (m_device_navigator_dock && m_device_navigator_dock->isVisible()) {
 		m_device_navigator_dock->setProject(currentProject());
+	}
+	if (m_connection_table_dock && m_connection_table_dock->isVisible()) {
+		m_connection_table_dock->setProject(currentProject());
 	}
 	if (m_check_panel_dock && m_check_panel_dock->isVisible()) {
 		m_check_panel_dock->setProject(currentProject());

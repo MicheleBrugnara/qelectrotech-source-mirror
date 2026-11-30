@@ -24050,6 +24050,10 @@ Tieni premuto Ctrl durante lo spostamento per posizionare liberamente.</translat
         <source>Find duplicate signals and components...</source>
         <translation>Trova segnali e componenti duplicati...</translation>
     </message>
+    <message>
+        <source>Show or hide the table of components and connections</source>
+        <translation type="unfinished">Mostra o nascondi la tabella di componenti e collegamenti</translation>
+    </message>
 </context>
 <context>
     <name>QETElementEditor</name>
@@ -29431,6 +29435,50 @@ Come vuoi posizionarle?</translation>
         <location filename="../sources/ui/layersdialog.cpp" line="105"/>
         <source>Individual element color (default: #000000)</source>
         <translation>Colore individuale dell&apos;elemento (predefinito: #000000)</translation>
+    </message>
+    <message>
+        <source>The terminal is not on a folio.</source>
+        <translation type="unfinished">Il morsetto non è in una pagina.</translation>
+    </message>
+    <message>
+        <source>The folio is read only.</source>
+        <translation type="unfinished">La pagina è in sola lettura.</translation>
+    </message>
+    <message>
+        <source>This terminal takes no more wires.</source>
+        <translation type="unfinished">Questo morsetto non accetta altri fili.</translation>
+    </message>
+    <message>
+        <source>The symbol could not be built.</source>
+        <translation type="unfinished">Impossibile creare il simbolo.</translation>
+    </message>
+    <message>
+        <source>This symbol has no terminal.</source>
+        <translation type="unfinished">Questo simbolo non ha morsetti.</translation>
+    </message>
+    <message>
+        <source>Add %1 to %2</source>
+        <translation type="unfinished">Aggiungi %1 a %2</translation>
+    </message>
+    <message>
+        <source>Choose two different terminals.</source>
+        <translation type="unfinished">Scegli due morsetti diversi.</translation>
+    </message>
+    <message>
+        <source>Both terminals must be on the same folio.</source>
+        <translation type="unfinished">I due morsetti devono essere nella stessa pagina.</translation>
+    </message>
+    <message>
+        <source>A terminal takes no more wires.</source>
+        <translation type="unfinished">Un morsetto non accetta altri fili.</translation>
+    </message>
+    <message>
+        <source>These terminals cannot be wired together.</source>
+        <translation type="unfinished">Questi morsetti non possono essere collegati tra loro.</translation>
+    </message>
+    <message>
+        <source>The wire was not drawn.</source>
+        <translation type="unfinished">Il filo non è stato disegnato.</translation>
     </message>
 </context>
 <context>
@@ -37978,6 +38026,109 @@ si possono utilizzare le seguenti variabili:
         <location filename="../sources/SearchAndReplace/ui/replaceadvanceddialog.ui" line="79"/>
         <source>Conductor</source>
         <translation>Conduttore</translation>
+    </message>
+</context>
+<context>
+    <name>ConnectionTableDockWidget</name>
+    <message>
+        <source>Components and connections</source>
+        <translation type="unfinished">Componenti e collegamenti</translation>
+    </message>
+    <message>
+        <source>New component</source>
+        <translation type="unfinished">Nuovo componente</translation>
+    </message>
+    <message>
+        <source>Place a new symbol on the current folio</source>
+        <translation type="unfinished">Posiziona un nuovo simbolo nella pagina corrente</translation>
+    </message>
+    <message>
+        <source>Search a component, a terminal or a wire</source>
+        <translation type="unfinished">Cerca un componente, un morsetto o un filo</translation>
+    </message>
+    <message>
+        <source>Component / terminal</source>
+        <translation type="unfinished">Componente / morsetto</translation>
+    </message>
+    <message>
+        <source>Symbol</source>
+        <translation type="unfinished">Simbolo</translation>
+    </message>
+    <message>
+        <source>Connected to</source>
+        <translation type="unfinished">Collegato a</translation>
+    </message>
+    <message>
+        <source>Wire</source>
+        <translation type="unfinished">Filo</translation>
+    </message>
+    <message>
+        <source>Folio</source>
+        <translation type="unfinished">Pagina</translation>
+    </message>
+    <message>
+        <source>(no name)</source>
+        <translation type="unfinished">(senza nome)</translation>
+    </message>
+    <message>
+        <source>This terminal has no name. Rename it to find it in the table.</source>
+        <translation type="unfinished">Questo morsetto non ha nome. Rinominalo per ritrovarlo nella tabella.</translation>
+    </message>
+    <message>
+        <source>Name read from the drawing of the symbol. Rename the terminal to keep it.</source>
+        <translation type="unfinished">Nome letto dal disegno del simbolo. Rinomina il morsetto per mantenerlo.</translation>
+    </message>
+    <message>
+        <source>free</source>
+        <translation type="unfinished">libero</translation>
+    </message>
+    <message>
+        <source>New symbol connected here</source>
+        <translation type="unfinished">Nuovo simbolo collegato qui</translation>
+    </message>
+    <message>
+        <source>Connect to...</source>
+        <translation type="unfinished">Collega a...</translation>
+    </message>
+    <message>
+        <source>Rename terminal...</source>
+        <translation type="unfinished">Rinomina morsetto...</translation>
+    </message>
+    <message>
+        <source>Show on the folio</source>
+        <translation type="unfinished">Mostra nella pagina</translation>
+    </message>
+    <message>
+        <source>Choose in the collection...</source>
+        <translation type="unfinished">Scegli dalla raccolta...</translation>
+    </message>
+    <message>
+        <source>Open a folio to place the component on.</source>
+        <translation type="unfinished">Apri una pagina su cui posizionare il componente.</translation>
+    </message>
+    <message>
+        <source>%1 (wired)</source>
+        <translation type="unfinished">%1 (collegato)</translation>
+    </message>
+    <message>
+        <source>There is no other terminal on this folio.</source>
+        <translation type="unfinished">Non ci sono altri morsetti in questa pagina.</translation>
+    </message>
+    <message>
+        <source>Connect to</source>
+        <translation type="unfinished">Collega a</translation>
+    </message>
+    <message>
+        <source>Wire %1 to this terminal of folio %2:</source>
+        <translation type="unfinished">Collega %1 a questo morsetto della pagina %2:</translation>
+    </message>
+    <message>
+        <source>Rename terminal</source>
+        <translation type="unfinished">Rinomina morsetto</translation>
+    </message>
+    <message>
+        <source>Name of this terminal of %1:</source>
+        <translation type="unfinished">Nome di questo morsetto di %1:</translation>
     </message>
 </context>
 </TS>

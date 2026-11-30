@@ -55,6 +55,7 @@ class ElementPickerPopup;
 class CommandSearchPopup;
 class AutoNumberingDockWidget;
 class DeviceNavigatorDockWidget;
+class ConnectionTableDockWidget;
 class CheckPanelDockWidget;
 class TerminalNumberingDialog;
 
@@ -121,6 +122,7 @@ class QETDiagramEditor : public QETMainWindow
 		void setUpSelectionPropertiesEditor();
 		void setUpAutonumberingWidget();
 		void setUpDeviceNavigatorDock();
+		void setUpConnectionTableDock();
 		void setUpCheckPanelDock();
 		void setUpActions       ();
 		void setUpToolBar       ();
@@ -475,6 +477,7 @@ class QETDiagramEditor : public QETMainWindow
 		QUndoGroup undo_group;
 		AutoNumberingDockWidget *m_autonumbering_dock;
 		DeviceNavigatorDockWidget *m_device_navigator_dock = nullptr;
+		ConnectionTableDockWidget *m_connection_table_dock = nullptr;
 		CheckPanelDockWidget *m_check_panel_dock = nullptr;
 		int activeSubWindowIndex;
 		SearchAndReplaceWidget m_search_and_replace_widget;
