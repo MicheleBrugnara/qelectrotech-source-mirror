@@ -878,13 +878,21 @@ void ConnectionTableDockWidget::onContextMenu(const QPoint &pos)
 	const bool logical = m_project->logicalModel().indexOf(end.device) >= 0;
 	if (potential >= 0) {
 		const QUuid uuid = end.device;
-		QAction *draw = menu.addAction(QET::Icons::Conductor, tr("Draw on the folios"));
-		draw->setStatusTip(tr("Wire its terminals on each folio and lead it from folio to folio with arrows"));
-		connect(draw, &QAction::triggered, this, [this, uuid]() {
-			QString error;
-			if (!ConnectionTable::drawPotential(m_project, uuid, &error))
-				tell(error);
-		});
+		QMenu *draw = menu.addMenu(QET::Icons::Conductor, tr("Draw on the folios"));
+		const QList<QPair<QString, ConnectionTable::RailPlace>> places{
+			{tr("Rail at the top"), ConnectionTable::RailPlace::Top},
+			{tr("Rail at the bottom"), ConnectionTable::RailPlace::Bottom}};
+		for (const auto &place : places) {
+			QAction *action = draw->addAction(place.first);
+			action->setStatusTip(tr("A rail across each folio with several of its terminals, "
+									"an arrow on a terminal alone, linked from folio to folio"));
+			const ConnectionTable::RailPlace where = place.second;
+			connect(action, &QAction::triggered, this, [this, uuid, where]() {
+				QString error;
+				if (!ConnectionTable::drawPotential(m_project, uuid, &error, where))
+					tell(error);
+			});
+		}
 		QAction *label = menu.addAction(QET::Icons::EditRename, tr("Rename potential..."));
 		connect(label, &QAction::triggered, this, [this, uuid]() {
 			bool ok = false;

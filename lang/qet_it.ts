@@ -38386,8 +38386,16 @@ si possono utilizzare le seguenti variabili:
         <translation type="unfinished">Disegna nelle pagine</translation>
     </message>
     <message>
-        <source>Wire its terminals on each folio and lead it from folio to folio with arrows</source>
-        <translation type="unfinished">Collega i suoi morsetti in ogni pagina e portalo da una pagina all'altra con le frecce di rimando</translation>
+        <source>Rail at the top</source>
+        <translation type="unfinished">Barra in alto</translation>
+    </message>
+    <message>
+        <source>Rail at the bottom</source>
+        <translation type="unfinished">Barra in basso</translation>
+    </message>
+    <message>
+        <source>A rail across each folio with several of its terminals, an arrow on a terminal alone, linked from folio to folio</source>
+        <translation type="unfinished">Una barra attraverso ogni pagina con più morsetti del potenziale, una freccia su un morsetto da solo, con i rimandi tra le pagine</translation>
     </message>
 </context>
 <context>

@@ -802,15 +802,75 @@ namespace ConnectionTable
 		return true;
 	}
 
+	namespace {
+		const QString FolioRefs = QStringLiteral(
+			"common://10_electric/10_allpole/100_folio_referencing/");
+
+			/// @p location built and put with its first terminal on
+			/// @p point; added as a step of an undo by the caller, once it
+			/// is where it stays (add()). nullptr when it cannot be built.
+		Element *putAt(Diagram *diagram, const ElementsLocation &location,
+					   const QPointF &point, QString *error)
+		{
+			ElementsLocation wanted(location);
+			const ElementsLocation imported = diagram->project()->importElement(wanted);
+			int state = 0;
+			Element *element = imported.exist()
+					? ElementFactory::Instance()->createElement(imported, nullptr, &state)
+					: nullptr;
+			if (state || !element || element->terminals().isEmpty()) {
+				delete element;
+				fail(error, QObject::tr("The symbol could not be built."));
+				return nullptr;
+			}
+			Terminal *first = element->terminals().first();
+			element->setPos(point - (first->dockConductor() - element->pos()));
+			diagram->addItem(element);
+			return element;
+		}
+
+		Element *add(Element *element, Diagram *diagram, QUndoCommand *undo)
+		{
+			if (element) {
+				new AddGraphicsObjectCommand(element, diagram, element->pos(), undo);
+				element->freezeNewAddedElement();
+			}
+			return element;
+		}
+
+			/// Whether @p element is part of the drawing of a potential: a
+			/// folio arrow, or a tee or corner of the connections
+		bool drawsPotential(const Element *element)
+		{
+			return element && ((element->linkType() & Element::AllReport)
+							   || element->location().collectionPath(true)
+									  .contains(QLatin1String("114_connections")));
+		}
+
+			/// The terminal of @p element facing @p orientation
+		Terminal *facing(Element *element, Qet::Orientation orientation)
+		{
+			if (!element)
+				return nullptr;
+			for (Terminal *terminal : element->terminals())
+				if (terminal->orientation() == orientation)
+					return terminal;
+			return nullptr;
+		}
+	}
+
 	/**
 		@brief drawPotential
-		Show the potential @p potential on the folios: its terminals on a
-		folio are wired together, each folio's are led by a going arrow to
-		a coming arrow on the next folio holding some, linked to it, and a
-		terminal alone on the only folio gets an arrow of its own. The
-		wires carry the potential's name. One step of undo.
+		Show the potential @p potential on the folios. On a folio with one
+		of its terminals, an arrow is put on the terminal; with several, a
+		rail runs across the folio, at the top or the bottom as @p place
+		says, each terminal wired up to it. From folio to folio a going
+		arrow is linked to a coming arrow of the next, so each shows the
+		other's folio. The wires carry the potential's name. Folios where
+		it is already drawn are left as they are. One step of undo.
 	*/
-	bool drawPotential(QETProject *project, const QUuid &potential, QString *error)
+	bool drawPotential(QETProject *project, const QUuid &potential, QString *error,
+					   RailPlace place)
 	{
 		if (!project || project->isReadOnly()) {
 			fail(error, QObject::tr("The project is read only."));
@@ -833,68 +893,106 @@ namespace ConnectionTable
 			fail(error, QObject::tr("No terminal of %1 is drawn yet.").arg(name));
 			return false;
 		}
+		if (place == RailPlace::Auto) {
+			const QString n = name.trimmed().toUpper();
+			place = (n.startsWith(QLatin1Char('0')) || n.startsWith(QLatin1Char('-'))
+					 || n == QLatin1String("M") || n == QLatin1String("N")
+					 || n.startsWith(QLatin1String("PE")))
+					? RailPlace::Bottom : RailPlace::Top;
+		}
 
 		auto *undo = new QUndoCommand(QObject::tr("Draw %1 on the folios").arg(name));
-		auto leftToRight = [](Terminal *a, Terminal *b) {
-			const QPointF pa = a->dockConductor(), pb = b->dockConductor();
-			return pa.x() < pb.x() || (pa.x() == pb.x() && pa.y() < pb.y());
-		};
-		auto hasReport = [](const QList<Terminal *> &terminals, Element::kind kind) {
+		QString why;
+		auto drawn = [](const QList<Terminal *> &terminals) {
 			for (Terminal *terminal : terminals)
 				for (Terminal *other : wiredTo(terminal))
-					if (other->parentElement()
-						&& (other->parentElement()->linkType() & kind))
+					if (drawsPotential(other->parentElement()))
 						return true;
 			return false;
 		};
-			//On each folio, each terminal wired to the nearest before it
-		for (auto it = folios.begin(); it != folios.end(); ++it) {
-			QList<Terminal *> &terminals = it.value();
-			std::sort(terminals.begin(), terminals.end(), leftToRight);
-			for (int i = 1; i < terminals.size(); ++i) {
-				Terminal *here = terminals.at(i);
-				bool linked = false;
-				Terminal *nearest = nullptr;
-				qreal best = 0;
-				for (int j = 0; j < i; ++j) {
-					Terminal *there = terminals.at(j);
-					linked = linked || here->isLinkedTo(there);
-					const QPointF d = there->dockConductor() - here->dockConductor();
-					const qreal distance = d.x() * d.x() + d.y() * d.y();
-					if (there->parentElement() != here->parentElement()
-						&& here->canBeLinkedTo(there) && (!nearest || distance < best)) {
-						nearest = there;
-						best = distance;
-					}
-				}
-				if (!linked && nearest)
-					addWire(here, nearest, here->diagram(), undo, name);
+
+			//Each folio: where the potential comes in and goes out
+		struct Ends { Element *in = nullptr; Element *out = nullptr; bool known = false; };
+		QList<Ends> ends;
+		const QList<int> order = folios.keys();
+		for (int f = 0; f < order.size(); ++f) {
+			QList<Terminal *> terminals = folios.value(order.at(f));
+			Ends here;
+			if (drawn(terminals)) {
+				here.known = true;
+				ends << here;
+				continue;
+			}
+			const bool first = f == 0;
+			const bool last = f + 1 == order.size();
+			if (terminals.size() == 1) {
+					//The arrow straight on the terminal
+				if (!first)
+					here.in = placeBeside(terminals.first(),
+										  ElementsLocation(FolioRefs + QStringLiteral("01coming_arrow.elmt")),
+										  &why, undo, name);
+				if (!last || first)
+					here.out = placeBeside(terminals.first(),
+										   ElementsLocation(FolioRefs + QStringLiteral("02going_arrow.elmt")),
+										   &why, undo, name);
+				ends << here;
+				continue;
+			}
+
+				//A rail across the folio, a tee above or below each terminal
+			Diagram *diagram = terminals.first()->diagram();
+			const QRectF area = diagram->border_and_titleblock.insideBorderRect();
+			const qreal y = place == RailPlace::Top ? area.top() + 30 : area.bottom() - 30;
+			std::sort(terminals.begin(), terminals.end(), [](Terminal *a, Terminal *b) {
+				return a->dockConductor().x() < b->dockConductor().x();
+			});
+			const ElementsLocation tee(QStringLiteral(
+				"common://10_electric/10_allpole/114_connections/thruright.elmt"));
+			const auto down = place == RailPlace::Top ? Qet::South : Qet::North;
+			Terminal *previous = nullptr;
+			if (!first) {
+				here.in = add(putAt(diagram, ElementsLocation(FolioRefs + QStringLiteral("01coming_arrow.elmt")),
+									QPointF(area.left() + 30, y), &why), diagram, undo);
+				if (here.in)
+					previous = here.in->terminals().first();
+			}
+			for (Terminal *terminal : std::as_const(terminals)) {
+				Element *junction = putAt(diagram, tee,
+										  QPointF(terminal->dockConductor().x(), y), &why);
+				if (!junction)
+					break;
+					//Its leg towards the terminal
+				if (place == RailPlace::Bottom)
+					junction->setRotation(180);
+				const QPointF leg = facing(junction, down)
+						? facing(junction, down)->dockConductor() : QPointF();
+				junction->moveBy(terminal->dockConductor().x() - leg.x(), y - leg.y()
+								 + (place == RailPlace::Top ? 10 : -10));
+				add(junction, diagram, undo);
+				Terminal *west = facing(junction, Qet::West);
+				Terminal *east = facing(junction, Qet::East);
+				if (Terminal *stem = facing(junction, down))
+					addWire(stem, terminal, diagram, undo, name);
+				if (previous && west)
+					addWire(previous, west, diagram, undo, name);
+				previous = east;
+			}
+			if (!last && previous) {
+				here.out = add(putAt(diagram, ElementsLocation(FolioRefs + QStringLiteral("02going_arrow.elmt")),
+									 QPointF(area.right() - 30, y), &why), diagram, undo);
+				if (here.out)
+					addWire(previous, here.out->terminals().first(), diagram, undo, name);
+			}
+			ends << here;
+		}
+			//From each folio to the next
+		for (int f = 0; f + 1 < ends.size(); ++f) {
+			if (ends.at(f).out && ends.at(f + 1).in) {
+				auto *link = new LinkElementCommand(ends.at(f).out, undo);
+				link->setLink(ends.at(f + 1).in);
 			}
 		}
 
-		const ElementsLocation going(QStringLiteral(
-			"common://10_electric/10_allpole/100_folio_referencing/02going_arrow.elmt"));
-		const ElementsLocation coming(QStringLiteral(
-			"common://10_electric/10_allpole/100_folio_referencing/01coming_arrow.elmt"));
-		const QList<int> order = folios.keys();
-		QString why;
-		if (order.size() == 1) {
-			const QList<Terminal *> &terminals = folios.first();
-			if (terminals.size() == 1 && !hasReport(terminals, Element::AllReport))
-				placeBeside(terminals.last(), going, &why, undo, name);
-		}
-		for (int i = 0; i + 1 < order.size(); ++i) {
-			const QList<Terminal *> &from = folios.value(order.at(i));
-			const QList<Terminal *> &to = folios.value(order.at(i + 1));
-			if (hasReport(from, Element::NextReport))
-				continue;
-			Element *out = placeBeside(from.last(), going, &why, undo, name);
-			Element *in = placeBeside(to.first(), coming, &why, undo, name);
-			if (out && in) {
-				auto *link = new LinkElementCommand(out, undo);
-				link->setLink(in);
-			}
-		}
 		if (!undo->childCount()) {
 			delete undo;
 			fail(error, why.isEmpty()

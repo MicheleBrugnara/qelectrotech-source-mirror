@@ -93,8 +93,11 @@ namespace ConnectionTable
 	bool relabelDevice(QETProject *project, const QUuid &device, const QString &label);
 	bool connectToPotential(QETProject *project, const End &end, const QString &name,
 							QString *error = nullptr);
+		/// Where the rail of a potential runs on a folio: Auto puts 0V,
+		/// M, N and PE at the bottom, the others at the top
+	enum class RailPlace { Auto, Top, Bottom };
 	bool drawPotential(QETProject *project, const QUuid &potential,
-					   QString *error = nullptr);
+					   QString *error = nullptr, RailPlace place = RailPlace::Auto);
 	bool renamePotential(QETProject *project, const QUuid &potential, const QString &name);
 	bool removePotential(QETProject *project, const QUuid &potential);
 	QString normalizedSection(const QString &section);

@@ -426,11 +426,23 @@ class tst_connectiontable : public QObject
 			QVERIFY(!a->isLinkedTo(b));
 
 			QString error;
-			QVERIFY2(ConnectionTable::drawPotential(&project, supply, &error), qPrintable(error));
-			QVERIFY(a->isLinkedTo(b));
-			QCOMPARE(a->conductors().first()->properties().text, QStringLiteral("+24V"));
+			QVERIFY2(ConnectionTable::drawPotential(&project, supply, &error,
+													ConnectionTable::RailPlace::Top),
+					 qPrintable(error));
+				//Each up to a tee of a rail across the top of the folio
+			for (Terminal *terminal : {a, b}) {
+				const auto ends = ConnectionTable::wiredTo(terminal);
+				QCOMPARE(ends.size(), 1);
+				QVERIFY(ends.first()->parentElement()->location().collectionPath()
+						.contains(QStringLiteral("114_connections")));
+				QVERIFY(ends.first()->dockConductor().y() < terminal->dockConductor().y());
+				QCOMPARE(terminal->conductors().first()->properties().text, QStringLiteral("+24V"));
+			}
+				//Drawn already: nothing more
+			QVERIFY(!ConnectionTable::drawPotential(&project, supply, &error));
 			project.undoStack()->undo();
-			QVERIFY(!a->isLinkedTo(b));
+			QVERIFY(a->conductors().isEmpty());
+			QVERIFY(b->conductors().isEmpty());
 		}
 
 		void theTableShowsTheComponentsToPlace()
