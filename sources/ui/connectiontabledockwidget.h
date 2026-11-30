@@ -19,6 +19,8 @@
 #ifndef CONNECTIONTABLEDOCKWIDGET_H
 #define CONNECTIONTABLEDOCKWIDGET_H
 
+#include "../connectiontable/logicalmodel.h"
+
 #include <QDockWidget>
 #include <QHash>
 #include <QList>
@@ -74,6 +76,9 @@ class ConnectionTableDockWidget : public QDockWidget
 		QTreeWidgetItem *itemOf(const Terminal *terminal) const;
 		Element *elementOf(const QTreeWidgetItem *item) const;
 		Terminal *terminalOf(const QTreeWidgetItem *item) const;
+		QTreeWidgetItem *itemOf(const QUuid &device,
+								const QString &pin = QString()) const;
+		LogicalModel::End endOf(const QTreeWidgetItem *item) const;
 
 		Element *newSymbolAt(QTreeWidgetItem *item, const ElementsLocation &location);
 
@@ -85,10 +90,15 @@ class ConnectionTableDockWidget : public QDockWidget
 		void showEvent(QShowEvent *event) override;
 
 	private:
+			/// A row: a component or a terminal of it. A component not
+			/// drawn has no element; @p device is the component of the
+			/// logical model, else the symbol's uuid; @p pin the terminal
 		struct Row
 		{
 			QPointer<Element> element;
 			QPointer<Terminal> terminal;
+			QUuid device;
+			QString pin;
 		};
 
 		void connectProject();
@@ -104,8 +114,12 @@ class ConnectionTableDockWidget : public QDockWidget
 		void searchLibrary(const QString &query,
 						   const std::function<void(const ElementsLocation &)> &use);
 		void updateLibraryItem();
-		void newComponent(const ElementsLocation &location);
-		void connectTo(Terminal *terminal);
+		QString askLabel(const ElementsLocation &location);
+		QUuid newDevice(const ElementsLocation &location,
+						const LogicalModel::End &connect_to = LogicalModel::End());
+		bool placeDevice(const QUuid &device, bool new_folio);
+		void renameDevice(const QUuid &device);
+		void connectTo(const LogicalModel::End &end);
 		void rename(Terminal *terminal, const QString &proposed);
 		void tell(const QString &text);
 

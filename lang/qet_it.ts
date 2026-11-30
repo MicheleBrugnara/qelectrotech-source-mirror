@@ -29148,6 +29148,34 @@ Come vuoi posizionarle?</translation>
         <source>The symbol could not be added to the project.</source>
         <translation>Impossibile aggiungere il simbolo al progetto.</translation>
     </message>
+    <message>
+        <source>The project is read only.</source>
+        <translation type="unfinished">Il progetto è in sola lettura.</translation>
+    </message>
+    <message>
+        <source>Add the component %1</source>
+        <translation type="unfinished">Aggiungi il componente %1</translation>
+    </message>
+    <message>
+        <source>Connect %1 to %2</source>
+        <translation type="unfinished">Collega %1 a %2</translation>
+    </message>
+    <message>
+        <source>These terminals are already connected.</source>
+        <translation type="unfinished">Questi morsetti sono già collegati.</translation>
+    </message>
+    <message>
+        <source>Disconnect %1 from %2</source>
+        <translation type="unfinished">Scollega %1 da %2</translation>
+    </message>
+    <message>
+        <source>Delete the component %1</source>
+        <translation type="unfinished">Elimina il componente %1</translation>
+    </message>
+    <message>
+        <source>Rename the component %1</source>
+        <translation type="unfinished">Rinomina il componente %1</translation>
+    </message>
     <message numerus="yes">
         <location filename="../sources/replacesymbols.cpp" line="174"/>
         <source>Replace %n symbol(s)</source>
@@ -38039,10 +38067,6 @@ si possono utilizzare le seguenti variabili:
         <translation type="unfinished">Nuovo componente</translation>
     </message>
     <message>
-        <source>Place a new symbol on the current folio</source>
-        <translation type="unfinished">Posiziona un nuovo simbolo nella pagina corrente</translation>
-    </message>
-    <message>
         <source>Search a component, a terminal or a wire</source>
         <translation type="unfinished">Cerca un componente, un morsetto o un filo</translation>
     </message>
@@ -38083,10 +38107,6 @@ si possono utilizzare le seguenti variabili:
         <translation type="unfinished">libero</translation>
     </message>
     <message>
-        <source>New symbol connected here</source>
-        <translation type="unfinished">Nuovo simbolo collegato qui</translation>
-    </message>
-    <message>
         <source>Connect to...</source>
         <translation type="unfinished">Collega a...</translation>
     </message>
@@ -38107,20 +38127,8 @@ si possono utilizzare le seguenti variabili:
         <translation type="unfinished">Apri una pagina su cui posizionare il componente.</translation>
     </message>
     <message>
-        <source>%1 (wired)</source>
-        <translation type="unfinished">%1 (collegato)</translation>
-    </message>
-    <message>
-        <source>There is no other terminal on this folio.</source>
-        <translation type="unfinished">Non ci sono altri morsetti in questa pagina.</translation>
-    </message>
-    <message>
         <source>Connect to</source>
         <translation type="unfinished">Collega a</translation>
-    </message>
-    <message>
-        <source>Wire %1 to this terminal of folio %2:</source>
-        <translation type="unfinished">Collega %1 a questo morsetto della pagina %2:</translation>
     </message>
     <message>
         <source>Rename terminal</source>
@@ -38131,12 +38139,84 @@ si possono utilizzare le seguenti variabili:
         <translation type="unfinished">Nome di questo morsetto di %1:</translation>
     </message>
     <message>
-        <source>Not in the project. Search &quot;%1&quot; in the collections and place it...</source>
-        <translation type="unfinished">Non è nel progetto. Cerca &quot;%1&quot; nelle raccolte e posizionalo...</translation>
-    </message>
-    <message>
         <source>Search in the collections...</source>
         <translation type="unfinished">Cerca nelle raccolte...</translation>
+    </message>
+    <message>
+        <source>Add a component to the project, to place on a folio later</source>
+        <translation type="unfinished">Aggiunge un componente al progetto, da posizionare in una pagina più tardi</translation>
+    </message>
+    <message>
+        <source>to place</source>
+        <translation type="unfinished">da posizionare</translation>
+    </message>
+    <message>
+        <source>In the project, not drawn yet. Right-click to place it on a folio.</source>
+        <translation type="unfinished">Nel progetto, non ancora disegnato. Clic destro per posizionarlo in una pagina.</translation>
+    </message>
+    <message>
+        <source>%1 (to draw)</source>
+        <translation type="unfinished">%1 (da disegnare)</translation>
+    </message>
+    <message>
+        <source>New component connected here</source>
+        <translation type="unfinished">Nuovo componente collegato qui</translation>
+    </message>
+    <message>
+        <source>Disconnect</source>
+        <translation type="unfinished">Scollega</translation>
+    </message>
+    <message>
+        <source>From %1</source>
+        <translation type="unfinished">Da %1</translation>
+    </message>
+    <message>
+        <source>New symbol beside it, wired</source>
+        <translation type="unfinished">Nuovo simbolo accanto, cablato</translation>
+    </message>
+    <message>
+        <source>Place on the current folio</source>
+        <translation type="unfinished">Posiziona nella pagina corrente</translation>
+    </message>
+    <message>
+        <source>Place on a new folio</source>
+        <translation type="unfinished">Posiziona in una nuova pagina</translation>
+    </message>
+    <message>
+        <source>Rename component...</source>
+        <translation type="unfinished">Rinomina componente...</translation>
+    </message>
+    <message>
+        <source>Delete component</source>
+        <translation type="unfinished">Elimina componente</translation>
+    </message>
+    <message>
+        <source>Label of the new %1:</source>
+        <translation type="unfinished">Sigla del nuovo %1:</translation>
+    </message>
+    <message>
+        <source>The symbol of this component is no longer in the project.</source>
+        <translation type="unfinished">Il simbolo di questo componente non è più nel progetto.</translation>
+    </message>
+    <message>
+        <source>Rename component</source>
+        <translation type="unfinished">Rinomina componente</translation>
+    </message>
+    <message>
+        <source>Label of the component:</source>
+        <translation type="unfinished">Sigla del componente:</translation>
+    </message>
+    <message>
+        <source>There is no other terminal in the project.</source>
+        <translation type="unfinished">Non c'è nessun altro morsetto nel progetto.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to:</source>
+        <translation type="unfinished">Collega %1 a:</translation>
+    </message>
+    <message>
+        <source>Not in the project. Search &quot;%1&quot; in the collections and add it...</source>
+        <translation type="unfinished">Non è nel progetto. Cerca &quot;%1&quot; nelle raccolte e aggiungilo...</translation>
     </message>
 </context>
 <context>

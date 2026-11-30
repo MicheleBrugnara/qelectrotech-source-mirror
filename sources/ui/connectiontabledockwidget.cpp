@@ -21,6 +21,7 @@
 #include "../ElementsCollection/elementslocation.h"
 #include "../connectiontable/connectiontable.h"
 #include "../diagram.h"
+#include "../diagramevent/diagrameventaddelement.h"
 #include "../diagramview.h"
 #include "../elementdialog.h"
 #include "symbolsearchdialog.h"
@@ -86,14 +87,14 @@ ConnectionTableDockWidget::ConnectionTableDockWidget(QWidget *parent) :
 	m_new_button->setObjectName(QStringLiteral("m_new_button"));
 	m_new_button->setIcon(QET::Icons::Add);
 	m_new_button->setText(tr("New component"));
-	m_new_button->setToolTip(tr("Place a new symbol on the current folio"));
+	m_new_button->setToolTip(tr("Add a component to the project, to place on a folio later"));
 	m_new_button->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
 	m_new_button->setPopupMode(QToolButton::MenuButtonPopup);
 		//The button searches the collections; its arrow lists the
 		//symbols used last
 	connect(m_new_button, &QToolButton::clicked, this, [this]() {
 		searchLibrary(QString(), [this](const ElementsLocation &location) {
-			newComponent(location);
+			newDevice(location);
 		});
 	});
 	auto *new_menu = new QMenu(m_new_button);
@@ -101,7 +102,7 @@ ConnectionTableDockWidget::ConnectionTableDockWidget(QWidget *parent) :
 	connect(new_menu, &QMenu::aboutToShow, this, [this, new_menu]() {
 		new_menu->clear();
 		fillSymbolMenu(new_menu, [this](const ElementsLocation &location) {
-			newComponent(location);
+			newDevice(location);
 		});
 	});
 	top->addWidget(m_new_button);
@@ -179,6 +180,8 @@ void ConnectionTableDockWidget::connectProject()
 							 this, &ConnectionTableDockWidget::scheduleReload);
 	m_connections << connect(m_project.data(), &QETProject::projectDiagramsOrderChanged,
 							 this, &ConnectionTableDockWidget::scheduleReload);
+	m_connections << connect(m_project.data(), &QETProject::logicalModelChanged,
+							 this, &ConnectionTableDockWidget::scheduleReload);
 	if (QUndoStack *stack = m_project->undoStack())
 		m_connections << connect(stack, &QUndoStack::indexChanged,
 								 this, &ConnectionTableDockWidget::scheduleReload);
@@ -229,12 +232,11 @@ void ConnectionTableDockWidget::reload()
 	QSet<QUuid> expanded;
 	for (int i = 0; i < m_tree->topLevelItemCount(); ++i) {
 		QTreeWidgetItem *item = m_tree->topLevelItem(i);
-		const Element *element = elementOf(item);
-		if (element && item->isExpanded())
-			expanded.insert(element->uuid());
+		const auto row = m_rows.constFind(item);
+		if (row != m_rows.constEnd() && item->isExpanded())
+			expanded.insert(row.value().device);
 	}
-	QPointer<Element> current_element = elementOf(m_tree->currentItem());
-	QPointer<Terminal> current_terminal = terminalOf(m_tree->currentItem());
+	const Row current_row = m_rows.value(m_tree->currentItem());
 	const int scroll = m_tree->verticalScrollBar()->value();
 
 	m_tree->clear();
@@ -271,6 +273,28 @@ void ConnectionTableDockWidget::reload()
 								ConnectionTable::elementText(b)) < 0;
 	});
 
+	const LogicalModel &model = m_project->logicalModel();
+	QHash<QUuid, Element *> drawn;
+	for (Element *element : std::as_const(elements))
+		drawn.insert(element->uuid(), element);
+	auto labelOf = [&model, &drawn](const QUuid &device) {
+		const int index = model.indexOf(device);
+		if (index >= 0)
+			return model.devices.at(index).label;
+		return ConnectionTable::elementText(drawn.value(device));
+	};
+	auto endText = [&labelOf](const LogicalModel::End &end) {
+		const QString label = labelOf(end.device);
+		return QStringLiteral("%1:%2").arg(
+					label.isEmpty() ? QStringLiteral("?") : label, end.pin);
+	};
+	auto toDraw = [&model, &endText](const LogicalModel::End &end) {
+		QStringList list;
+		for (const auto &connection : model.connectionsOf(end))
+			list << tr("%1 (to draw)").arg(endText(connection.other(end)));
+		return list;
+	};
+
 	QHash<Element *, QHash<Terminal *, QString>> names;
 	QHash<Element *, QList<Terminal *>> guessed;
 	auto namesOf = [&names, &guessed](Element *element) {
@@ -284,7 +308,58 @@ void ConnectionTableDockWidget::reload()
 
 	const QColor faded = palette().color(QPalette::Disabled, QPalette::Text);
 	QTreeWidgetItem *current = nullptr;
+	auto isCurrent = [&current_row](const Row &row) {
+		return !current_row.device.isNull() && row.device == current_row.device
+				&& row.pin == current_row.pin;
+	};
+
+		//The components not drawn yet, first
+	for (const LogicalModel::Device &device : model.devices) {
+		if (drawn.contains(device.placed))
+			continue;
+		auto *device_item = new QTreeWidgetItem(m_tree);
+		device_item->setText(NameColumn, device.label);
+		device_item->setText(SymbolColumn, device.name);
+		device_item->setText(FolioColumn, tr("to place"));
+		device_item->setForeground(FolioColumn, faded);
+		device_item->setToolTip(FolioColumn,
+			tr("In the project, not drawn yet. Right-click to place it on a folio."));
+		QFont font = device_item->font(NameColumn);
+		font.setBold(true);
+		font.setItalic(true);
+		device_item->setFont(NameColumn, font);
+		const Row device_row{nullptr, nullptr, device.uuid, QString()};
+		m_rows.insert(device_item, device_row);
+		if (isCurrent(device_row))
+			current = device_item;
+
+		QStringList pins = device.pins;
+		std::stable_sort(pins.begin(), pins.end(), [&collator](const QString &a, const QString &b) {
+			return collator.compare(a, b) < 0;
+		});
+		for (const QString &pin : std::as_const(pins)) {
+			auto *pin_item = new QTreeWidgetItem(device_item);
+			pin_item->setText(NameColumn, pin);
+			QStringList others;
+			for (const auto &connection : model.connectionsOf({device.uuid, pin}))
+				others << endText(connection.other({device.uuid, pin}));
+			if (others.isEmpty()) {
+				pin_item->setText(ConnectedColumn, tr("free"));
+				pin_item->setForeground(ConnectedColumn, faded);
+			} else {
+				pin_item->setText(ConnectedColumn, others.join(QStringLiteral(", ")));
+			}
+			const Row pin_row{nullptr, nullptr, device.uuid, pin};
+			m_rows.insert(pin_item, pin_row);
+			if (isCurrent(pin_row))
+				current = pin_item;
+		}
+		device_item->setExpanded(expanded.contains(device.uuid));
+	}
+
 	for (Element *element : std::as_const(elements)) {
+		const int logical = model.indexOfPlaced(element->uuid());
+		const QUuid device = logical >= 0 ? model.devices.at(logical).uuid : element->uuid();
 		auto *element_item = new QTreeWidgetItem(m_tree);
 		element_item->setText(NameColumn, ConnectionTable::elementText(element));
 		element_item->setText(SymbolColumn, element->name());
@@ -295,8 +370,9 @@ void ConnectionTableDockWidget::reload()
 		QFont bold = element_item->font(NameColumn);
 		bold.setBold(true);
 		element_item->setFont(NameColumn, bold);
-		m_rows.insert(element_item, {element, nullptr});
-		if (element == current_element && !current_terminal)
+		const Row element_row{element, nullptr, device, QString()};
+		m_rows.insert(element_item, element_row);
+		if (isCurrent(element_row))
 			current = element_item;
 
 		const QHash<Terminal *, QString> pins = namesOf(element);
@@ -335,6 +411,8 @@ void ConnectionTableDockWidget::reload()
 			for (Terminal *other : ConnectionTable::wiredTo(terminal))
 				others << ConnectionTable::pinText(
 							  other, namesOf(other->parentElement()).value(other));
+			if (!name.isEmpty())
+				others << toDraw({device, name});
 			if (others.isEmpty()) {
 				pin_item->setText(ConnectedColumn, tr("free"));
 				pin_item->setForeground(ConnectedColumn, faded);
@@ -350,11 +428,12 @@ void ConnectionTableDockWidget::reload()
 			}
 			pin_item->setText(WireColumn, wires.join(QStringLiteral(", ")));
 
-			m_rows.insert(pin_item, {element, terminal});
-			if (terminal == current_terminal)
+			const Row pin_row{element, terminal, device, name};
+			m_rows.insert(pin_item, pin_row);
+			if (isCurrent(pin_row))
 				current = pin_item;
 		}
-		element_item->setExpanded(expanded.contains(element->uuid()));
+		element_item->setExpanded(expanded.contains(device));
 	}
 
 	for (int column = 0; column < ColumnCount; ++column)
@@ -427,7 +506,7 @@ void ConnectionTableDockWidget::updateLibraryItem()
 		m_library_item->setFirstColumnSpanned(true);
 	}
 	m_library_item->setText(NameColumn,
-		tr("Not in the project. Search \"%1\" in the collections and place it...").arg(text));
+		tr("Not in the project. Search \"%1\" in the collections and add it...").arg(text));
 	m_library_item->setHidden(false);
 }
 
@@ -447,6 +526,26 @@ QTreeWidgetItem *ConnectionTableDockWidget::itemOf(const Terminal *terminal) con
 	return nullptr;
 }
 
+/**
+	@return the row of the component @p device, or of its terminal @p pin
+*/
+QTreeWidgetItem *ConnectionTableDockWidget::itemOf(const QUuid &device,
+												   const QString &pin) const
+{
+	for (auto it = m_rows.constBegin(); it != m_rows.constEnd(); ++it)
+		if (!device.isNull() && it.value().device == device && it.value().pin == pin)
+			return it.key();
+	return nullptr;
+}
+
+LogicalModel::End ConnectionTableDockWidget::endOf(const QTreeWidgetItem *item) const
+{
+	const auto it = m_rows.constFind(const_cast<QTreeWidgetItem *>(item));
+	if (it == m_rows.constEnd())
+		return LogicalModel::End();
+	return LogicalModel::End{it.value().device, it.value().pin};
+}
+
 Element *ConnectionTableDockWidget::elementOf(const QTreeWidgetItem *item) const
 {
 	const auto it = m_rows.constFind(const_cast<QTreeWidgetItem *>(item));
@@ -463,7 +562,7 @@ void ConnectionTableDockWidget::onItemClicked(QTreeWidgetItem *item)
 {
 	if (item && item == m_library_item) {
 		searchLibrary(m_search->text().trimmed(), [this](const ElementsLocation &location) {
-			newComponent(location);
+			newDevice(location);
 		});
 		return;
 	}
@@ -526,23 +625,43 @@ void ConnectionTableDockWidget::onFolioSelectionChanged()
 void ConnectionTableDockWidget::onContextMenu(const QPoint &pos)
 {
 	QTreeWidgetItem *item = m_tree->itemAt(pos);
-	if (!item)
+	if (!item || !m_project)
 		return;
 	QPointer<Element> element = elementOf(item);
 	QPointer<Terminal> terminal = terminalOf(item);
-	if (!element)
+	const LogicalModel::End end = endOf(item);
+	if (end.device.isNull())
 		return;
 
 	QMenu menu(this);
+	if (!end.pin.isEmpty()) {
+		QMenu *components = menu.addMenu(QET::Icons::Add,
+										 tr("New component connected here"));
+		fillSymbolMenu(components, [this, end](const ElementsLocation &location) {
+			newDevice(location, end);
+		});
+		QAction *wire = menu.addAction(QET::Icons::Conductor, tr("Connect to..."));
+		connect(wire, &QAction::triggered, this, [this, end]() {
+			connectTo(end);
+		});
+		const auto connections = m_project->logicalModel().connectionsOf(end);
+		if (!connections.isEmpty()) {
+			QMenu *undo = menu.addMenu(tr("Disconnect"));
+			for (const auto &connection : connections) {
+				const LogicalModel::End other = connection.other(end);
+				QAction *action = undo->addAction(
+							tr("From %1").arg(ConnectionTable::endText(m_project, other)));
+				connect(action, &QAction::triggered, this, [this, end, other]() {
+					ConnectionTable::disconnectEnds(m_project, end, other);
+				});
+			}
+		}
+	}
 	if (terminal) {
-		QMenu *symbols = menu.addMenu(QET::Icons::Add, tr("New symbol connected here"));
+		QMenu *symbols = menu.addMenu(tr("New symbol beside it, wired"));
 		fillSymbolMenu(symbols, [this, terminal](const ElementsLocation &location) {
 			if (QTreeWidgetItem *row = itemOf(terminal.data()))
 				newSymbolAt(row, location);
-		});
-		QAction *wire = menu.addAction(QET::Icons::Conductor, tr("Connect to..."));
-		connect(wire, &QAction::triggered, this, [this, terminal]() {
-			if (terminal) connectTo(terminal);
 		});
 			//Its name, or the name read from the drawing, to start from
 		const QString proposed =
@@ -551,13 +670,37 @@ void ConnectionTableDockWidget::onContextMenu(const QPoint &pos)
 		connect(name, &QAction::triggered, this, [this, terminal, proposed]() {
 			if (terminal) rename(terminal, proposed);
 		});
-		menu.addSeparator();
 	}
-	QAction *show = menu.addAction(tr("Show on the folio"));
-	connect(show, &QAction::triggered, this, [this, element, terminal]() {
-		showOnFolio(element, terminal);
-	});
-	menu.exec(m_tree->viewport()->mapToGlobal(pos));
+	if (!menu.isEmpty())
+		menu.addSeparator();
+
+	if (element) {
+		QAction *show = menu.addAction(tr("Show on the folio"));
+		connect(show, &QAction::triggered, this, [this, element, terminal]() {
+			showOnFolio(element, terminal);
+		});
+	} else if (end.pin.isEmpty()) {
+		const QUuid device = end.device;
+		QAction *here = menu.addAction(tr("Place on the current folio"));
+		connect(here, &QAction::triggered, this, [this, device]() {
+			placeDevice(device, false);
+		});
+		QAction *fresh = menu.addAction(QET::Icons::Add, tr("Place on a new folio"));
+		connect(fresh, &QAction::triggered, this, [this, device]() {
+			placeDevice(device, true);
+		});
+		menu.addSeparator();
+		QAction *label = menu.addAction(QET::Icons::EditRename, tr("Rename component..."));
+		connect(label, &QAction::triggered, this, [this, device]() {
+			renameDevice(device);
+		});
+		QAction *remove = menu.addAction(QET::Icons::EditDelete, tr("Delete component"));
+		connect(remove, &QAction::triggered, this, [this, device]() {
+			ConnectionTable::removeDevice(m_project, device);
+		});
+	}
+	if (!menu.isEmpty())
+		menu.exec(m_tree->viewport()->mapToGlobal(pos));
 }
 
 /**
@@ -639,49 +782,149 @@ Element *ConnectionTableDockWidget::newSymbolAt(QTreeWidgetItem *item,
 }
 
 /**
-	@brief ConnectionTableDockWidget::newComponent
-	Place @p location on the folio shown, following the mouse as when it
-	is taken from the collection
+	@brief ConnectionTableDockWidget::askLabel
+	Ask the label of a new component drawn as @p location, proposing the
+	next free one of the label its symbol gives (-K gives -K1, -K2...)
+	@return the label, empty when cancelled
 */
-void ConnectionTableDockWidget::newComponent(const ElementsLocation &location)
+QString ConnectionTableDockWidget::askLabel(const ElementsLocation &location)
+{
+	const QStringList used = ConnectionTable::usedLabels(m_project);
+	const QString proposed = LogicalModel::nextLabel(
+				ConnectionTable::suggestedLabel(location), used);
+	bool ok = false;
+	const QString label = QInputDialog::getText(
+				this, tr("New component"),
+				tr("Label of the new %1:").arg(location.name()),
+				QLineEdit::Normal, proposed, &ok).trimmed();
+	if (!ok)
+		return QString();
+	if (label.isEmpty())
+		return proposed.isEmpty() ? QStringLiteral("?") : proposed;
+	return used.contains(label, Qt::CaseInsensitive)
+			? LogicalModel::nextLabel(label, used) : label;
+}
+
+/**
+	@brief ConnectionTableDockWidget::newDevice
+	Add a component drawn as @p location to the project, without drawing
+	it, connected by its first terminal to @p connect_to when given; then
+	choose its row, opened
+*/
+QUuid ConnectionTableDockWidget::newDevice(const ElementsLocation &location,
+										   const LogicalModel::End &connect_to)
+{
+	if (!m_project)
+		return QUuid();
+	const QString label = askLabel(location);
+	if (label.isEmpty())
+		return QUuid();
+	QString error;
+	const QUuid device = ConnectionTable::addDevice(
+				m_project, location, label, connect_to, &error);
+	if (device.isNull()) {
+		tell(error);
+		return device;
+	}
+	remember(location);
+	reload();
+	if (QTreeWidgetItem *row = itemOf(device)) {
+		row->setExpanded(true);
+		m_tree->setCurrentItem(row);
+		m_tree->scrollToItem(row);
+	}
+	return device;
+}
+
+/**
+	@brief ConnectionTableDockWidget::placeDevice
+	The symbol of the component @p device follows the mouse on the folio
+	shown, or on a new folio when @p new_folio; once dropped, its
+	connections to symbols of that folio are wired
+*/
+bool ConnectionTableDockWidget::placeDevice(const QUuid &device, bool new_folio)
 {
 	QETDiagramEditor *editor = QETApp::diagramEditorAncestorOf(this);
-	ProjectView *project_view = editor ? editor->currentProjectView() : nullptr;
-	DiagramView *view = project_view ? project_view->currentDiagram() : nullptr;
-	if (!view || !view->diagram()) {
-		tell(tr("Open a folio to place the component on."));
-		return;
+	if (!editor || !m_project)
+		return false;
+	editor->activateProject(m_project);
+	ProjectView *project_view = editor->currentProjectView();
+	if (!project_view)
+		return false;
+	if (new_folio) {
+		Diagram *added = m_project->addNewDiagram();
+		if (!added)
+			return false;
+		project_view->showDiagram(added);
 	}
-	if (view->startElementPlacement(location, view->defaultPlacementPos()))
-		remember(location);
+	DiagramView *view = project_view->currentDiagram();
+	Diagram *folio = view ? view->diagram() : nullptr;
+	if (!folio) {
+		tell(tr("Open a folio to place the component on."));
+		return false;
+	}
+	const QPointF pos = view->mapToScene(view->viewport()->rect().center());
+	DiagramEventAddElement *placing =
+			ConnectionTable::beginPlacing(m_project, device, folio, pos);
+	if (!placing) {
+		tell(tr("The symbol of this component is no longer in the project."));
+		return false;
+	}
+	folio->setEventInterface(placing);
+	view->setFocus();
+	return true;
+}
+
+void ConnectionTableDockWidget::renameDevice(const QUuid &device)
+{
+	const QString was = ConnectionTable::deviceLabel(m_project, device);
+	bool ok = false;
+	const QString label = QInputDialog::getText(
+				this, tr("Rename component"), tr("Label of the component:"),
+				QLineEdit::Normal, was, &ok).trimmed();
+	if (ok && !label.isEmpty())
+		ConnectionTable::relabelDevice(m_project, device, label);
 }
 
 /**
 	@brief ConnectionTableDockWidget::connectTo
-	Ask which terminal of the same folio to wire @p terminal to, and wire it
+	Ask which terminal of the project to connect @p end to: of a
+	component to place or of a symbol drawn. Drawn on the same folio they
+	are wired, else connected until they are.
 */
-void ConnectionTableDockWidget::connectTo(Terminal *terminal)
+void ConnectionTableDockWidget::connectTo(const LogicalModel::End &end)
 {
-	Diagram *diagram = terminal ? terminal->diagram() : nullptr;
-	if (!diagram)
+	if (!m_project)
 		return;
-
-	QList<QPair<QString, QPointer<Terminal>>> choices;
-	for (Element *element : diagram->elements()) {
-		if (!ConnectionTable::isListed(element))
+	QList<QPair<QString, LogicalModel::End>> choices;
+	auto offer = [this, &end, &choices](const LogicalModel::End &other) {
+		if (other.pin.isEmpty() || other == end)
+			return;
+		for (const auto &connection : m_project->logicalModel().connectionsOf(end))
+			if (connection.has(other))
+				return;
+		choices.append({ConnectionTable::endText(m_project, other), other});
+	};
+	for (const LogicalModel::Device &device : m_project->logicalModel().devices) {
+		if (ConnectionTable::drawnAs(m_project, device.uuid))
 			continue;
-		const QHash<Terminal *, QString> pins = ConnectionTable::pinNames(element);
-		for (Terminal *other : element->terminals()) {
-			if (other == terminal || other->isLinkedTo(terminal))
+		for (const QString &pin : device.pins)
+			offer({device.uuid, pin});
+	}
+	Terminal *from = ConnectionTable::terminalOf(m_project, end);
+	for (Diagram *diagram : m_project->diagrams()) {
+		for (Element *element : diagram->elements()) {
+			if (!ConnectionTable::isListed(element))
 				continue;
-			QString text = ConnectionTable::pinText(other, pins.value(other));
-			if (!other->conductors().isEmpty())
-				text = tr("%1 (wired)").arg(text);
-			choices.append({text, other});
+			for (Terminal *other : element->terminals()) {
+				if (other == from || (from && other->isLinkedTo(from)))
+					continue;
+				offer(ConnectionTable::endOf(m_project, other));
+			}
 		}
 	}
 	if (choices.isEmpty()) {
-		tell(tr("There is no other terminal on this folio."));
+		tell(tr("There is no other terminal in the project."));
 		return;
 	}
 	QCollator collator;
@@ -695,23 +938,16 @@ void ConnectionTableDockWidget::connectTo(Terminal *terminal)
 	for (const auto &choice : std::as_const(choices))
 		texts << choice.first;
 
-	const QString from = ConnectionTable::pinText(
-				terminal, ConnectionTable::pinNames(terminal->parentElement()).value(terminal));
 	bool ok = false;
 	const QString chosen = QInputDialog::getItem(
 				this, tr("Connect to"),
-				tr("Wire %1 to this terminal of folio %2:")
-					.arg(from).arg(diagram->folioIndex() + 1),
+				tr("Connect %1 to:").arg(ConnectionTable::endText(m_project, end)),
 				texts, 0, false, &ok);
-	if (!ok)
-		return;
 	const int index = texts.indexOf(chosen);
-	QPointer<Terminal> keep = terminal;
-	Terminal *other = index < 0 ? nullptr : choices.at(index).second.data();
-	if (!keep || !other)
+	if (!ok || index < 0)
 		return;
 	QString error;
-	if (!ConnectionTable::connect(keep, other, &error))
+	if (!ConnectionTable::connectEnds(m_project, end, choices.at(index).second, &error))
 		tell(error);
 	else
 		reload();

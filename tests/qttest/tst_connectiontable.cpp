@@ -30,6 +30,7 @@
 
 #include <QDomDocument>
 #include <QTreeWidget>
+#include <QUndoCommand>
 #include <QUndoStack>
 #include <QtTest>
 
@@ -231,6 +232,128 @@ class tst_connectiontable : public QObject
 			QCOMPARE(coil_row->child(1)->text(ConnectionTableDockWidget::NameColumn), QStringLiteral("A2"));
 			QCOMPARE(coil_row->child(1)->text(ConnectionTableDockWidget::ConnectedColumn), QStringLiteral("free"));
 			QCOMPARE(coil_row->child(0)->text(ConnectionTableDockWidget::ConnectedColumn), QStringLiteral("PLC1:I0.0"));
+		}
+
+		void aComponentIsAddedWithoutAFolio()
+		{
+			QETProject project;
+			project.addNewDiagram();
+			defineAll(&project);
+
+			QString error;
+			const QUuid plc = ConnectionTable::addDevice(
+						&project, location(&project, QStringLiteral("plc")),
+						QStringLiteral("-A1"), {}, &error);
+			QVERIFY2(!plc.isNull(), qPrintable(error));
+			const LogicalModel &model = project.logicalModel();
+			QCOMPARE(model.devices.size(), 1);
+				//The names of its terminals, read from the drawing too
+			QCOMPARE(model.devices.first().pins,
+					 (QStringList{QStringLiteral("I0.0"), QStringLiteral("I0.1"),
+								  QStringLiteral("Q0.0")}));
+			QVERIFY(!ConnectionTable::drawnAs(&project, plc));
+
+				//A coil connected by its first terminal to I0.0
+			const QUuid coil = ConnectionTable::addDevice(
+						&project, location(&project, QStringLiteral("coil")),
+						QStringLiteral("-K1"), {plc, QStringLiteral("I0.0")}, &error);
+			QVERIFY2(!coil.isNull(), qPrintable(error));
+			const LogicalModel::End input{plc, QStringLiteral("I0.0")};
+			QCOMPARE(project.logicalModel().connectionsOf(input).size(), 1);
+			QCOMPARE(ConnectionTable::endText(
+						 &project, project.logicalModel().connectionsOf(input).first().other(input)),
+					 QStringLiteral("-K1:A1"));
+
+				//Connected once only
+			QVERIFY(!ConnectionTable::connectEnds(
+						&project, {coil, QStringLiteral("A1")}, input, &error));
+
+				//One step of undo for each
+			project.undoStack()->undo();
+			QCOMPARE(project.logicalModel().devices.size(), 1);
+			QVERIFY(project.logicalModel().connections.isEmpty());
+			project.undoStack()->redo();
+			QCOMPARE(project.logicalModel().devices.size(), 2);
+		}
+
+		void placedComponentsAreWired()
+		{
+			QETProject project;
+			Diagram *folio = project.addNewDiagram();
+			defineAll(&project);
+			const QUuid plc = ConnectionTable::addDevice(
+						&project, location(&project, QStringLiteral("plc")), QStringLiteral("-A1"));
+			const QUuid coil = ConnectionTable::addDevice(
+						&project, location(&project, QStringLiteral("coil")), QStringLiteral("-K1"),
+						{plc, QStringLiteral("I0.0")});
+			QVERIFY(!plc.isNull() && !coil.isNull());
+
+				//As the folio does once the symbol is dropped
+			auto drop = [&project](Element *element, const QUuid &device) {
+				auto *undo = new QUndoCommand(QStringLiteral("place"));
+				ConnectionTable::finishPlacing(element, device, undo);
+				project.undoStack()->push(undo);
+			};
+			Element *plc_symbol = place(folio, QStringLiteral("plc"), QPointF(200, 100), QString());
+			QVERIFY(plc_symbol);
+			drop(plc_symbol, plc);
+			QCOMPARE(plc_symbol->actualLabel(), QStringLiteral("-A1"));
+			QCOMPARE(ConnectionTable::drawnAs(&project, plc), plc_symbol);
+				//Its other end is not drawn yet: still to draw
+			QCOMPARE(project.logicalModel().connections.size(), 1);
+			Terminal *input = pin(plc_symbol, QStringLiteral("I0.0"));
+			QVERIFY(ConnectionTable::endOf(&project, input)
+					== (LogicalModel::End{plc, QStringLiteral("I0.0")}));
+
+			Element *coil_symbol = place(folio, QStringLiteral("coil"), QPointF(200, 300), QString());
+			QVERIFY(coil_symbol);
+			drop(coil_symbol, coil);
+				//Both on the same folio: wired, and out of the model
+			QCOMPARE(ConnectionTable::wiredTo(input),
+					 QList<Terminal *>{pin(coil_symbol, QStringLiteral("A1"))});
+			QVERIFY(project.logicalModel().connections.isEmpty());
+
+			project.undoStack()->undo();
+			QVERIFY(input->conductors().isEmpty());
+			QCOMPARE(project.logicalModel().connections.size(), 1);
+		}
+
+		void theTableShowsTheComponentsToPlace()
+		{
+			QETProject project;
+			Diagram *folio = project.addNewDiagram();
+			defineAll(&project);
+			const QUuid plc = ConnectionTable::addDevice(
+						&project, location(&project, QStringLiteral("plc")), QStringLiteral("-A1"));
+			const QUuid coil = ConnectionTable::addDevice(
+						&project, location(&project, QStringLiteral("coil")), QStringLiteral("-K1"),
+						{plc, QStringLiteral("I0.0")});
+
+			ConnectionTableDockWidget table;
+			table.setProject(&project);
+			QTreeWidgetItem *row = table.itemOf(plc);
+			QVERIFY(row);
+			QCOMPARE(row->text(ConnectionTableDockWidget::NameColumn), QStringLiteral("-A1"));
+			QCOMPARE(row->text(ConnectionTableDockWidget::FolioColumn), QStringLiteral("to place"));
+			QCOMPARE(row->childCount(), 3);
+			QTreeWidgetItem *input = table.itemOf(plc, QStringLiteral("I0.0"));
+			QVERIFY(input);
+			QCOMPARE(input->text(ConnectionTableDockWidget::ConnectedColumn), QStringLiteral("-K1:A1"));
+			QVERIFY(table.endOf(input) == (LogicalModel::End{plc, QStringLiteral("I0.0")}));
+
+				//Drawn, the PLC shows what is left to draw
+			Element *plc_symbol = place(folio, QStringLiteral("plc"), QPointF(200, 100), QString());
+			auto *undo = new QUndoCommand(QStringLiteral("place"));
+			ConnectionTable::finishPlacing(plc_symbol, plc, undo);
+			project.undoStack()->push(undo);
+			table.reload();
+			QCOMPARE(table.itemOf(plc_symbol), table.itemOf(plc));
+			input = table.itemOf(pin(plc_symbol, QStringLiteral("I0.0")));
+			QVERIFY(input);
+			QCOMPARE(input->text(ConnectionTableDockWidget::ConnectedColumn),
+					 QStringLiteral("-K1:A1 (to draw)"));
+			QCOMPARE(table.itemOf(coil)->text(ConnectionTableDockWidget::FolioColumn),
+					 QStringLiteral("to place"));
 		}
 };
 
