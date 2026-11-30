@@ -355,13 +355,20 @@ void ConnectionTableDockWidget::reload()
 		return QStringLiteral("%1:%2").arg(
 					label.isEmpty() ? QStringLiteral("?") : label, end.pin);
 	};
-	auto toDraw = [&model, &endText](const LogicalModel::End &end) {
+	auto toDraw = [this, &model, &endText](const LogicalModel::End &end) {
 		QStringList list;
 		for (const auto &connection : model.connectionsOf(end)) {
 			const LogicalModel::End other = connection.other(end);
 				//A potential is not a wire to draw
-			if (model.indexOfPotential(other.device) >= 0)
+			if (model.indexOfPotential(other.device) >= 0) {
 				list << endText(other);
+				continue;
+			}
+			Terminal *there = ConnectionTable::terminalOf(m_project, other);
+			if (there && there->diagram())
+				list << tr("%1 (folio %2, to draw with folio arrows)")
+						.arg(endText(other))
+						.arg(there->diagram()->folioIndex() + 1);
 			else
 				list << tr("%1 (to draw)").arg(endText(other));
 		}
@@ -928,6 +935,17 @@ void ConnectionTableDockWidget::onContextMenu(const QPoint &pos)
 					ConnectionTable::disconnectEnds(m_project, end, other);
 				});
 			}
+			QList<LogicalModel::Connection> across;
+			for (const auto &connection : connections)
+				if (onTwoFolios(connection))
+					across << connection;
+			if (!across.isEmpty()) {
+				QAction *arrows = menu.addAction(QET::Icons::Conductor,
+												 tr("Draw with folio arrows"));
+				connect(arrows, &QAction::triggered, this, [this, across]() {
+					drawAcross(across);
+				});
+			}
 		}
 	}
 	if (terminal) {
@@ -1072,6 +1090,22 @@ void ConnectionTableDockWidget::onContextMenu(const QPoint &pos)
 		});
 	}
 	if (end.pin.isEmpty() && potential < 0) {
+		QList<LogicalModel::Connection> across;
+		for (const auto &connection : m_project->logicalModel().connections)
+			if ((connection.from.device == end.device || connection.to.device == end.device)
+				&& onTwoFolios(connection))
+				across << connection;
+		if (!across.isEmpty()) {
+			menu.addSeparator();
+			QAction *arrows = menu.addAction(QET::Icons::Conductor,
+				tr("Draw its connections to other folios (%n)", nullptr,
+				   int(across.size())));
+			connect(arrows, &QAction::triggered, this, [this, across]() {
+				drawAcross(across);
+			});
+		}
+	}
+	if (end.pin.isEmpty() && potential < 0) {
 		menu.addSeparator();
 		const QUuid device = end.device;
 		QMenu *move = menu.addMenu(QET::Icons::Folder, tr("Move to section"));
@@ -1137,6 +1171,19 @@ QString ConnectionTableDockWidget::askSection(const QString &title, const QStrin
 */
 void ConnectionTableDockWidget::fillSectionMenu(QMenu *menu, QTreeWidgetItem *item)
 {
+	QList<LogicalModel::Connection> across;
+	if (m_project)
+		for (const auto &connection : m_project->logicalModel().connections)
+			if (onTwoFolios(connection))
+				across << connection;
+	if (!across.isEmpty()) {
+		QAction *arrows = menu->addAction(QET::Icons::Conductor,
+			tr("Draw all connections between folios (%n)", nullptr, int(across.size())));
+		connect(arrows, &QAction::triggered, this, [this, across]() {
+			drawAcross(across);
+		});
+		menu->addSeparator();
+	}
 	const QString key = m_groups.value(item);
 	const QString prefix = QStringLiteral("section:");
 	const QString path = key.startsWith(prefix) ? key.mid(prefix.size()) : QString();
@@ -1407,6 +1454,25 @@ void ConnectionTableDockWidget::duplicateDevice(const QUuid &device)
 		m_tree->setCurrentItem(row);
 		m_tree->scrollToItem(row);
 	}
+}
+
+/**
+	@return whether both ends of @p connection are drawn, on two folios
+*/
+bool ConnectionTableDockWidget::onTwoFolios(const LogicalModel::Connection &connection) const
+{
+	if (!m_project)
+		return false;
+	Terminal *a = ConnectionTable::terminalOf(m_project, connection.from);
+	Terminal *b = ConnectionTable::terminalOf(m_project, connection.to);
+	return a && b && a->diagram() && b->diagram() && a->diagram() != b->diagram();
+}
+
+void ConnectionTableDockWidget::drawAcross(const QList<LogicalModel::Connection> &connections)
+{
+	QString error;
+	if (!ConnectionTable::drawAcross(m_project, connections, &error))
+		tell(error);
 }
 
 /**

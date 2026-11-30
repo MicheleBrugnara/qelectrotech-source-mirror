@@ -1020,6 +1020,57 @@ namespace ConnectionTable
 		return true;
 	}
 
+	int drawAcross(QETProject *project, const QList<Connection> &connections,
+				   QString *error)
+	{
+		if (!project || project->isReadOnly()) {
+			fail(error, QObject::tr("The project is read only."));
+			return 0;
+		}
+		const LogicalModel &before = project->logicalModel();
+		LogicalModel after = before;
+		auto *undo = new QUndoCommand(QObject::tr("Draw the connections across the folios"));
+		QString why;
+		int drawn = 0;
+		for (const Connection &connection : connections) {
+			if (before.indexOfPotential(connection.from.device) >= 0
+				|| before.indexOfPotential(connection.to.device) >= 0)
+				continue;
+			Terminal *a = terminalOf(project, connection.from);
+			Terminal *b = terminalOf(project, connection.to);
+			if (!a || !b || !a->diagram() || !b->diagram()) {
+				why = QObject::tr("Both ends must be placed on a folio first.");
+				continue;
+			}
+			if (a->diagram() == b->diagram())
+				continue;
+				//Going out on the first folio, coming in on the other
+			if (a->diagram()->folioIndex() > b->diagram()->folioIndex())
+				std::swap(a, b);
+			Element *out = placeBeside(a, ElementsLocation(FolioRefs
+								+ QStringLiteral("02going_arrow.elmt")),
+									   &why, undo, QString());
+			Element *in = out ? placeBeside(b, ElementsLocation(FolioRefs
+								+ QStringLiteral("01coming_arrow.elmt")),
+											&why, undo, QString())
+							  : nullptr;
+			if (!out || !in)
+				continue;
+			(new LinkElementCommand(out, undo))->setLink(in);
+			after.disconnect(connection.from, connection.to);
+			++drawn;
+		}
+		if (!drawn) {
+			delete undo;
+			fail(error, why.isEmpty()
+				 ? QObject::tr("No connection between two folios to draw.") : why);
+			return 0;
+		}
+		new SetLogicalModelCommand(project, before, after, QString(), undo);
+		project->undoStack()->push(undo);
+		return drawn;
+	}
+
 	/**
 		Give the component @p device the terminals @p pins, e.g. the I/O
 		of a PLC whose symbol has none; the connections of the terminals

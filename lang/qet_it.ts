@@ -29153,6 +29153,18 @@ Come vuoi posizionarle?</translation>
         <translation type="unfinished">Questa non è una bobina.</translation>
     </message>
     <message>
+        <source>Draw the connections across the folios</source>
+        <translation type="unfinished">Disegna i collegamenti tra le pagine</translation>
+    </message>
+    <message>
+        <source>Both ends must be placed on a folio first.</source>
+        <translation type="unfinished">Prima bisogna posizionare entrambi i capi su una pagina.</translation>
+    </message>
+    <message>
+        <source>No connection between two folios to draw.</source>
+        <translation type="unfinished">Nessun collegamento tra due pagine da disegnare.</translation>
+    </message>
+    <message>
         <source>Only a contact can be linked to a coil.</source>
         <translation type="unfinished">Solo un contatto può essere collegato a una bobina.</translation>
     </message>
@@ -38368,6 +38380,28 @@ si possono utilizzare le seguenti variabili:
     <message>
         <source>New coil...</source>
         <translation type="unfinished">Nuova bobina...</translation>
+    </message>
+    <message>
+        <source>%1 (folio %2, to draw with folio arrows)</source>
+        <translation type="unfinished">%1 (pagina %2, da disegnare con le frecce di rimando)</translation>
+    </message>
+    <message>
+        <source>Draw with folio arrows</source>
+        <translation type="unfinished">Disegna con le frecce di rimando</translation>
+    </message>
+    <message numerus="yes">
+        <source>Draw its connections to other folios (%n)</source>
+        <translation type="unfinished">
+            <numerusform>Disegna il suo collegamento verso altre pagine (%n)</numerusform>
+            <numerusform>Disegna i suoi collegamenti verso altre pagine (%n)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Draw all connections between folios (%n)</source>
+        <translation type="unfinished">
+            <numerusform>Disegna il collegamento tra pagine (%n)</numerusform>
+            <numerusform>Disegna tutti i collegamenti tra pagine (%n)</numerusform>
+        </translation>
     </message>
     <message>
         <source>coil</source>

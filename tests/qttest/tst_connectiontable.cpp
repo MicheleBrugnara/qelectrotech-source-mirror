@@ -568,6 +568,50 @@ class tst_connectiontable : public QObject
 			Q_UNUSED(folio)
 		}
 
+		void aConnectionAcrossFoliosIsDrawnWithArrows()
+		{
+			QETProject project;
+			Diagram *first = project.addNewDiagram();
+			Diagram *second = project.addNewDiagram();
+			defineAll(&project);
+			const QUuid plc = ConnectionTable::addDevice(
+						&project, location(&project, QStringLiteral("plc")), QStringLiteral("-A1"));
+			const QUuid coil = ConnectionTable::addDevice(
+						&project, location(&project, QStringLiteral("coil")), QStringLiteral("-K1"),
+						{plc, QStringLiteral("I0.0")});
+			auto drop = [&project](Diagram *folio, const QString &file, const QUuid &device) {
+				Element *element = place(folio, file, QPointF(200, 200), QString());
+				auto *undo = new QUndoCommand(QStringLiteral("place"));
+				ConnectionTable::finishPlacing(element, device, undo);
+				project.undoStack()->push(undo);
+				return element;
+			};
+			Element *plc_symbol = drop(first, QStringLiteral("plc"), plc);
+			Element *coil_symbol = drop(second, QStringLiteral("coil"), coil);
+				//On two folios: still to draw
+			QCOMPARE(project.logicalModel().connections.size(), 1);
+			Terminal *input = pin(plc_symbol, QStringLiteral("I0.0"));
+			Terminal *a1 = pin(coil_symbol, QStringLiteral("A1"));
+			QVERIFY(input->conductors().isEmpty());
+
+			QString error;
+			QCOMPARE(ConnectionTable::drawAcross(&project, project.logicalModel().connections,
+												 &error), 1);
+			QVERIFY(project.logicalModel().connections.isEmpty());
+			const auto out = ConnectionTable::wiredTo(input);
+			const auto in = ConnectionTable::wiredTo(a1);
+			QCOMPARE(out.size(), 1);
+			QCOMPARE(in.size(), 1);
+			QCOMPARE(out.first()->parentElement()->linkType(), Element::NextReport);
+			QCOMPARE(in.first()->parentElement()->linkType(), Element::PreviousReport);
+			QCOMPARE(out.first()->parentElement()->linkedElements(),
+					 QList<Element *>{in.first()->parentElement()});
+
+			project.undoStack()->undo();
+			QVERIFY(input->conductors().isEmpty());
+			QCOMPARE(project.logicalModel().connections.size(), 1);
+		}
+
 		void aCoilIsGivenToAContact()
 		{
 			QETProject project;

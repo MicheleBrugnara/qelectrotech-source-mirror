@@ -122,6 +122,8 @@ class ConnectionTableDockWidget : public QDockWidget
 		void duplicateDevice(const QUuid &device);
 		void addContact(const QUuid &coil, bool closed);
 		void linkToCoil(const QUuid &contact, const QUuid &coil);
+		bool onTwoFolios(const LogicalModel::Connection &connection) const;
+		void drawAcross(const QList<LogicalModel::Connection> &connections);
 		bool placeDevice(const QUuid &device, bool new_folio);
 		void renameDevice(const QUuid &device);
 		void editPins(const QUuid &device);

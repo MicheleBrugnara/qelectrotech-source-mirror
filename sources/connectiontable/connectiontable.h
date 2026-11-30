@@ -98,7 +98,13 @@ namespace ConnectionTable
 	enum class RailPlace { Auto, Top, Bottom };
 	bool drawPotential(QETProject *project, const QUuid &potential,
 					   QString *error = nullptr, RailPlace place = RailPlace::Auto);
-	bool renamePotential(QETProject *project, const QUuid &potential, const QString &name);
+		/// Each of @p connections whose ends are drawn on two folios: a
+		/// going arrow wired to the end on the first folio, a coming
+		/// arrow wired to the other, linked together. How many were drawn.
+	using Connection = LogicalModel::Connection;
+	int drawAcross(QETProject *project, const QList<Connection> &connections,
+				   QString *error = nullptr);
+		bool renamePotential(QETProject *project, const QUuid &potential, const QString &name);
 	bool removePotential(QETProject *project, const QUuid &potential);
 	QString normalizedSection(const QString &section);
 	bool addSection(QETProject *project, const QString &section);
