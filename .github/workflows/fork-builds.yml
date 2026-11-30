@@ -1,6 +1,6 @@
 # Fork builds: every push to the "michele" branch builds QElectroTech
-# for Windows (zip + installer, downloadable from the run's Artifacts)
-# and macOS (DMG, published on the "michele-build" pre-release).
+# for Windows (installer + portable zip) and macOS (DMG), both published
+# on the "nightly-qt6" pre-release of this fork.
 name: Fork builds (Windows + macOS)
 
 on:
@@ -14,6 +14,8 @@ concurrency:
 
 jobs:
   windows:
+    permissions:
+      contents: write
     uses: ./.github/workflows/windows-build.yml
 
   macos:
@@ -22,4 +24,4 @@ jobs:
     uses: ./.github/workflows/macos-dmg.yml
     with:
       ref: ${{ github.sha }}
-      nightly_tag: michele-build
+      nightly_tag: nightly-qt6
