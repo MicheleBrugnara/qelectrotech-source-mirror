@@ -452,6 +452,14 @@ add_test(NAME tst_pinnames COMMAND tst_pinnames)
 target_include_directories(tst_pinnames PRIVATE ${QET_DIR}/sources)
 target_link_libraries(tst_pinnames PRIVATE Qt::Test Qt::Core Qt::Xml)
 
+# symbolindex.cpp is pure: finding a symbol of the collections by words of
+# its name, its article code or its folders.
+add_executable(tst_symbolindex tst_symbolindex.cpp
+  ${QET_DIR}/sources/connectiontable/symbolindex.cpp)
+add_test(NAME tst_symbolindex COMMAND tst_symbolindex)
+target_include_directories(tst_symbolindex PRIVATE ${QET_DIR}/sources)
+target_link_libraries(tst_symbolindex PRIVATE Qt::Test Qt::Core)
+
 # genericdevice.cpp is pure: the generic device wizard's layout, pattern
 # lines, groups and pin numbers, and the symbol it writes.
 add_executable(tst_genericdevice tst_genericdevice.cpp

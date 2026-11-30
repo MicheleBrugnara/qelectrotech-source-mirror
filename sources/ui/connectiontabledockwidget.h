@@ -101,6 +101,9 @@ class ConnectionTableDockWidget : public QDockWidget
 		void fillSymbolMenu(QMenu *menu,
 							const std::function<void(const ElementsLocation &)> &use);
 		void remember(const ElementsLocation &location);
+		void searchLibrary(const QString &query,
+						   const std::function<void(const ElementsLocation &)> &use);
+		void updateLibraryItem();
 		void newComponent(const ElementsLocation &location);
 		void connectTo(Terminal *terminal);
 		void rename(Terminal *terminal, const QString &proposed);
@@ -113,6 +116,8 @@ class ConnectionTableDockWidget : public QDockWidget
 		QTreeWidget *m_tree = nullptr;
 		QTimer *m_reload_timer = nullptr;
 		QHash<QTreeWidgetItem *, Row> m_rows;
+			/// "Search in the collections", when nothing matches
+		QTreeWidgetItem *m_library_item = nullptr;
 		QList<QMetaObject::Connection> m_connections;
 		QList<QMetaObject::Connection> m_folio_connections;
 		QPointer<Element> m_shown;

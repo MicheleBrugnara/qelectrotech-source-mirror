@@ -23,6 +23,7 @@
 #include "../diagram.h"
 #include "../diagramview.h"
 #include "../elementdialog.h"
+#include "symbolsearchdialog.h"
 #include "../qetapp.h"
 #include "../qetdiagrameditor.h"
 #include "../qeticons.h"
@@ -87,7 +88,14 @@ ConnectionTableDockWidget::ConnectionTableDockWidget(QWidget *parent) :
 	m_new_button->setText(tr("New component"));
 	m_new_button->setToolTip(tr("Place a new symbol on the current folio"));
 	m_new_button->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-	m_new_button->setPopupMode(QToolButton::InstantPopup);
+	m_new_button->setPopupMode(QToolButton::MenuButtonPopup);
+		//The button searches the collections; its arrow lists the
+		//symbols used last
+	connect(m_new_button, &QToolButton::clicked, this, [this]() {
+		searchLibrary(QString(), [this](const ElementsLocation &location) {
+			newComponent(location);
+		});
+	});
 	auto *new_menu = new QMenu(m_new_button);
 	m_new_button->setMenu(new_menu);
 	connect(new_menu, &QMenu::aboutToShow, this, [this, new_menu]() {
@@ -103,6 +111,11 @@ ConnectionTableDockWidget::ConnectionTableDockWidget(QWidget *parent) :
 	m_search->setPlaceholderText(tr("Search a component, a terminal or a wire"));
 	m_search->setClearButtonEnabled(true);
 	connect(m_search, &QLineEdit::textChanged, this, &ConnectionTableDockWidget::applyFilter);
+		//Nothing of the project matches: Enter looks in the collections
+	connect(m_search, &QLineEdit::returnPressed, this, [this]() {
+		if (m_library_item && !m_library_item->isHidden())
+			onItemClicked(m_library_item);
+	});
 	top->addWidget(m_search, 1);
 	layout->addLayout(top);
 
@@ -225,6 +238,7 @@ void ConnectionTableDockWidget::reload()
 	const int scroll = m_tree->verticalScrollBar()->value();
 
 	m_tree->clear();
+	m_library_item = nullptr;
 	m_rows.clear();
 	for (const auto &connection : std::as_const(m_folio_connections))
 		disconnect(connection);
@@ -384,6 +398,37 @@ void ConnectionTableDockWidget::applyFilter()
 		if (any && !whole)
 			item->setExpanded(true);
 	}
+	updateLibraryItem();
+}
+
+/**
+	@brief ConnectionTableDockWidget::updateLibraryItem
+	When the search finds nothing in the project, a last row offers to
+	look for it in the collections, to place it
+*/
+void ConnectionTableDockWidget::updateLibraryItem()
+{
+	const QString text = m_search->text().trimmed();
+	bool any = false;
+	for (int i = 0; i < m_tree->topLevelItemCount(); ++i) {
+		QTreeWidgetItem *item = m_tree->topLevelItem(i);
+		if (item != m_library_item && !item->isHidden())
+			any = true;
+	}
+	const bool wanted = !text.isEmpty() && !any;
+	if (!wanted) {
+		if (m_library_item)
+			m_library_item->setHidden(true);
+		return;
+	}
+	if (!m_library_item) {
+		m_library_item = new QTreeWidgetItem(m_tree);
+		m_library_item->setIcon(NameColumn, QET::Icons::Add);
+		m_library_item->setFirstColumnSpanned(true);
+	}
+	m_library_item->setText(NameColumn,
+		tr("Not in the project. Search \"%1\" in the collections and place it...").arg(text));
+	m_library_item->setHidden(false);
 }
 
 QTreeWidgetItem *ConnectionTableDockWidget::itemOf(const Element *element) const
@@ -416,6 +461,12 @@ Terminal *ConnectionTableDockWidget::terminalOf(const QTreeWidgetItem *item) con
 
 void ConnectionTableDockWidget::onItemClicked(QTreeWidgetItem *item)
 {
+	if (item && item == m_library_item) {
+		searchLibrary(m_search->text().trimmed(), [this](const ElementsLocation &location) {
+			newComponent(location);
+		});
+		return;
+	}
 	showOnFolio(elementOf(item), terminalOf(item));
 }
 
@@ -528,6 +579,10 @@ void ConnectionTableDockWidget::fillSymbolMenu(
 	}
 	if (!menu->isEmpty())
 		menu->addSeparator();
+	QAction *search = menu->addAction(QET::Icons::Add, tr("Search in the collections..."));
+	connect(search, &QAction::triggered, this, [this, use]() {
+		searchLibrary(QString(), use);
+	});
 	QAction *choose = menu->addAction(QET::Icons::DocumentOpen,
 									  tr("Choose in the collection..."));
 	connect(choose, &QAction::triggered, this, [this, use]() {
@@ -682,4 +737,16 @@ void ConnectionTableDockWidget::rename(Terminal *terminal, const QString &propos
 void ConnectionTableDockWidget::tell(const QString &text)
 {
 	QET::QetMessageBox::warning(this, windowTitle(), text);
+}
+
+/**
+	@brief ConnectionTableDockWidget::searchLibrary
+	Search the collections from @p query; @p use takes the symbol chosen
+*/
+void ConnectionTableDockWidget::searchLibrary(
+		const QString &query, const std::function<void(const ElementsLocation &)> &use)
+{
+	const ElementsLocation location = SymbolSearchDialog::choose(this, query);
+	if (location.isElement() && location.exist())
+		use(location);
 }

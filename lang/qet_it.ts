@@ -38130,5 +38130,47 @@ si possono utilizzare le seguenti variabili:
         <source>Name of this terminal of %1:</source>
         <translation type="unfinished">Nome di questo morsetto di %1:</translation>
     </message>
+    <message>
+        <source>Not in the project. Search &quot;%1&quot; in the collections and place it...</source>
+        <translation type="unfinished">Non è nel progetto. Cerca &quot;%1&quot; nelle raccolte e posizionalo...</translation>
+    </message>
+    <message>
+        <source>Search in the collections...</source>
+        <translation type="unfinished">Cerca nelle raccolte...</translation>
+    </message>
+</context>
+<context>
+    <name>SymbolSearchDialog</name>
+    <message>
+        <source>Search a symbol</source>
+        <translation type="unfinished">Cerca un simbolo</translation>
+    </message>
+    <message>
+        <source>Name or article code, e.g. 1214C, 6ES7 214, relay</source>
+        <translation type="unfinished">Nome o codice articolo, es. 1214C, 6ES7 214, relè</translation>
+    </message>
+    <message>
+        <source>Symbol</source>
+        <translation type="unfinished">Simbolo</translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation type="unfinished">Cartella</translation>
+    </message>
+    <message>
+        <source>Type a name or an article code.</source>
+        <translation type="unfinished">Scrivi un nome o un codice articolo.</translation>
+    </message>
+    <message>
+        <source>No symbol found.</source>
+        <translation type="unfinished">Nessun simbolo trovato.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n symbol(s) found.</source>
+        <translation type="unfinished">
+            <numerusform>%n simbolo trovato.</numerusform>
+            <numerusform>%n simboli trovati.</numerusform>
+        </translation>
+    </message>
 </context>
 </TS>
