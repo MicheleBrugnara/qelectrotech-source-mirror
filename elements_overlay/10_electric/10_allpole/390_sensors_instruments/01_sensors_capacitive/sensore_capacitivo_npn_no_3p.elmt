@@ -1,0 +1,46 @@
+<definition type="element" link_type="simple" hotspot_x="47" hotspot_y="34" width="70" height="70" version="0.100.1">
+    <uuid uuid="{ca307103-793b-4272-9db4-ae2074597217}" />
+    <names>
+        <name lang="en">Capacitive sensor NPN NO, 3 wires</name>
+        <name lang="it">Sensore capacitivo NPN NA, 3 fili</name>
+    </names>
+    <elementInformations />
+    <informations>Derived from the inductive sensor symbols by Moritz Scholjegerdes. Terminals follow EN 60947-5-2: 1 = BN (+), 3 = BU (-), 4 = BK (output).</informations>
+    <description>
+        <line end1="none" end2="none" y1="-10" antialias="false" y2="-10" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="8" length1="1.5" x2="12" length2="1.5" />
+        <dynamic_text frame="false" Halignment="AlignRight" x="-57" y="0.25" z="3" rotation="0" font="Liberation Sans,7,-1,5,50,0,0,0,0,0,Regular" text_width="-1" uuid="{bccb8d4b-a6b7-4dfe-ab2a-d12fd5ee5c0d}" keep_visual_rotation="false" text_from="ElementInfo" Valignment="AlignVCenter">
+            <text />
+            <info_name>designation</info_name>
+        </dynamic_text>
+        <dynamic_text frame="false" Halignment="AlignRight" x="-57" y="-17.25" z="3" rotation="0" font="Liberation Sans,9,-1,5,50,0,0,0,0,0,Regular" text_width="-1" uuid="{5ed922c1-0583-40ab-8bea-d3507c3dac4e}" keep_visual_rotation="false" text_from="ElementInfo" Valignment="AlignVCenter">
+            <text />
+            <info_name>label</info_name>
+        </dynamic_text>
+        <text x="-8" y="-20" font="Liberation Sans,5,-1,5,50,0,0,0,0,0,Regular" rotation="0" color="#000000" text="BN" />
+        <text x="-8" y="24" font="Liberation Sans,5,-1,5,50,0,0,0,0,0,Regular" rotation="0" color="#000000" text="BK" />
+        <text x="12" y="-20" font="Liberation Sans,5,-1,5,50,0,0,0,0,0,Regular" rotation="0" color="#000000" text="BU" />
+        <line end1="none" end2="none" y1="30" antialias="false" y2="15" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-10" length1="1.5" x2="-10" length2="1.5" />
+        <line end1="none" end2="none" y1="-15" antialias="false" y2="-30" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="10" length1="1.5" x2="10" length2="1.5" />
+        <rect ry="0" x="-45" y="-15" antialias="false" style="line-style:normal;line-weight:normal;filling:none;color:black" width="65" height="30" rx="0" />
+        <polygon closed="false" y1="9" antialias="true" y2="12" y3="12" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-3" x2="-8.4" x3="-11" />
+        <line end1="none" end2="none" y1="12" antialias="false" y2="12" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-0.4" length1="1.5" x2="-2.8" length2="1.5" />
+        <polygon y1="-11" antialias="false" y2="-2.5" y3="6" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-32.5" y4="-2.5" x2="-41" x3="-32.5" x4="-24" />
+        <line end1="none" end2="none" y1="-8.11" antialias="false" y2="3.2" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-29.95" length1="1.5" x2="-29.95" length2="1.5" />
+        <line end1="none" end2="none" y1="-7.85" antialias="false" y2="3.2" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-35.05" length1="1.5" x2="-35.05" length2="1.5" />
+        <line end1="none" end2="none" y1="12" antialias="false" y2="12" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-18" length1="1.5" x2="-15.6" length2="1.5" />
+        <line end1="none" end2="none" y1="12" antialias="false" y2="8.58" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-15.6" length1="1.5" x2="-15.6" length2="1.5" />
+        <line end1="none" end2="none" y1="8.58" antialias="false" y2="8.58" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-15.6" length1="1.5" x2="-13.2" length2="1.5" />
+        <line end1="none" end2="none" y1="-10" antialias="false" y2="-10" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-12" length1="1.5" x2="-8" length2="1.5" />
+        <line end1="none" end2="none" y1="-8" antialias="false" y2="-12" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-10" length1="1.5" x2="-10" length2="1.5" />
+        <line end1="none" end2="none" y1="-15" antialias="false" y2="15" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-20" length1="1.5" x2="-20" length2="1.5" />
+        <line end1="none" end2="none" y1="-15" antialias="false" y2="-30" style="line-style:normal;line-weight:normal;filling:none;color:black" x1="-10" length1="1.5" x2="-10" length2="1.5" />
+        <terminal type="Generic" x="10" y="-30" name="3" uuid="{195ab458-4092-484f-a658-e2ed4534eac6}" orientation="n" />
+        <terminal type="Generic" x="-10" y="30" name="4" uuid="{83a0f569-899c-4d1d-bc13-48b3b120b104}" orientation="s" />
+        <terminal type="Generic" x="-10" y="-30" name="1" uuid="{5e2fdef2-98bb-497c-90cd-9c7bdaad75dd}" orientation="n" />
+        <line x1="-38" y1="9.5" x2="-33.5" y2="9.5" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="true" />
+        <line x1="-31.5" y1="9.5" x2="-27" y2="9.5" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="true" />
+        <line x1="-33.5" y1="7.5" x2="-33.5" y2="12.5" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="true" />
+        <line x1="-31.5" y1="7.5" x2="-31.5" y2="12.5" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="true" />
+        <text x="-1" y="3" text="NPN" font="Liberation Sans,5,-1,5,50,0,0,0,0,0,Regular" rotation="0" color="#000000" />
+    </description>
+</definition>
