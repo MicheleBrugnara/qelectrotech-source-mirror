@@ -40,6 +40,9 @@
 #include <QObject>
 #include <QUndoCommand>
 
+#include <algorithm>
+#include <optional>
+
 namespace {
 		/// Space left between a terminal and the symbol placed from it
 	constexpr qreal Gap = 40.0;
@@ -1051,6 +1054,49 @@ namespace ConnectionTable
 			"310_relays_contactors_contacts/02_contacts_cross_referencing/"
 			"01_auxiliary_contacts/con_simple_nf.elmt";
 
+			/// The terminals of @p placed its symbol leaves unnamed take
+			/// the names of @p pins it does not have, top to bottom, then
+			/// left to right, as a step of @p undo
+		void nameTerminals(Element *placed, const QStringList &pins, QUndoCommand *undo)
+		{
+			const QHash<Terminal *, QString> names = pinNames(placed);
+			QStringList missing;
+			for (const QString &pin : pins)
+				if (!pin.isEmpty() && !names.values().contains(pin))
+					missing << pin;
+			QList<Terminal *> unnamed;
+			for (Terminal *terminal : placed->terminals())
+				if (names.value(terminal).isEmpty())
+					unnamed << terminal;
+			if (missing.isEmpty() || unnamed.isEmpty())
+				return;
+			std::stable_sort(unnamed.begin(), unnamed.end(),
+							 [placed](Terminal *a, Terminal *b) {
+				const QPointF pa = placed->mapFromScene(a->dockConductor());
+				const QPointF pb = placed->mapFromScene(b->dockConductor());
+				if (!qFuzzyCompare(pa.y() + 1, pb.y() + 1))
+					return pa.y() < pb.y();
+				return pa.x() < pb.x();
+			});
+			const QHash<QUuid, TerminalLabel> labels = placed->terminalLabels();
+			QList<SetTerminalLabelCommand::Change> changes;
+			for (int i = 0; i < qMin(missing.size(), unnamed.size()); ++i) {
+				Terminal *terminal = unnamed.at(i);
+				const QUuid uuid = terminal->stableUuid();
+				const auto found = labels.constFind(uuid);
+				TerminalLabel label = terminal->label();
+				label.m_name = missing.at(i);
+				changes << SetTerminalLabelCommand::Change{
+					uuid,
+					found == labels.constEnd()
+						? std::nullopt
+						: std::optional<TerminalLabel>(found.value()),
+					label};
+			}
+				//Named now, for the wires drawn next to find them
+			(new SetTerminalLabelCommand(placed, changes, undo))->redo();
+		}
+
 			/// The coil or contacts to link @p placed to, drawn: its coil
 			/// if it is a contact, its contacts if it is a coil
 		QList<Element *> partnersOf(QETProject *project, const LogicalModel &model,
@@ -1068,6 +1114,31 @@ namespace ConnectionTable
 					partners.append(partner);
 			}
 			return partners;
+		}
+	}
+
+	namespace
+	{
+			/// The terminals of the next contact of @p coil, numbered as
+			/// the contacts of a coil are: 13-14 for a first normally
+			/// open one, 21-22 for a second normally closed one
+		QStringList contactPins(QETProject *project, const QUuid &coil, bool closed)
+		{
+			const QString n = QString::number(contactsOf(project, coil).size() + 1);
+			return closed ? QStringList{n + QLatin1Char('1'), n + QLatin1Char('2')}
+						  : QStringList{n + QLatin1Char('3'), n + QLatin1Char('4')};
+		}
+
+			/// Whether the contact drawn as @p symbol is normally closed
+		bool isClosed(const QDomElement &symbol)
+		{
+			const QDomElement kinds = symbol.firstChildElement(QStringLiteral("kindInformations"));
+			for (QDomElement kind = kinds.firstChildElement(QStringLiteral("kindInformation"));
+				 !kind.isNull();
+				 kind = kind.nextSiblingElement(QStringLiteral("kindInformation")))
+				if (kind.attribute(QStringLiteral("name")) == QLatin1String("state"))
+					return kind.text() == QLatin1String("NC");
+			return false;
 		}
 	}
 
@@ -1164,6 +1235,10 @@ namespace ConnectionTable
 		device.symbol = imported.collectionPath(true);
 		device.name = imported.name();
 		device.pins = PinNames::pinsOf(imported.xml());
+			//Numbered as the contacts of a coil are: 13-14 for the
+			//first, normally open, 21-22 for a second, normally closed
+		if (device.pins.isEmpty())
+			device.pins = contactPins(project, coil, closed);
 		device.master = coil;
 		const int index = before.indexOf(coil);
 		if (index >= 0)
@@ -1226,9 +1301,15 @@ namespace ConnectionTable
 		const int index = adopt(project, after, contact);
 		if (index < 0)
 			return false;
-		after.devices[index].master = coil;
-		if (after.devices.at(index).placed.isNull())
-			after.devices[index].label = deviceLabel(project, coil);
+		LogicalModel::Device &device = after.devices[index];
+		if (device.placed.isNull()) {
+			device.label = deviceLabel(project, coil);
+				//A contact chosen with no terminal written: numbered
+			if (device.pins.isEmpty() && device.master != coil)
+				device.pins = contactPins(project, coil, isClosed(
+					ElementsLocation(device.symbol, project).xml()));
+		}
+		device.master = coil;
 
 		auto *undo = new QUndoCommand(QObject::tr("Link %1 to the coil %2")
 									  .arg(after.devices.at(index).label,
@@ -1299,6 +1380,7 @@ namespace ConnectionTable
 		info.addValue(QETInformation::ELMT_LABEL, component.label);
 		info.remove(QETInformation::ELMT_FORMULA);
 		placed->setElementInformations(info);
+		nameTerminals(placed, component.pins, undo);
 
 		for (const LogicalModel::Connection &connection : before.connections) {
 			End mine = connection.from;

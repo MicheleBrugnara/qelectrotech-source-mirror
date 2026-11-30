@@ -525,6 +525,8 @@ class tst_connectiontable : public QObject
 			const LogicalModel::Device added = project.logicalModel().devices.at(
 						project.logicalModel().indexOf(contact));
 			QCOMPARE(added.label, QStringLiteral("-K1"));
+				//Numbered as the first contact of its coil
+			QCOMPARE(added.pins, (QStringList{QStringLiteral("13"), QStringLiteral("14")}));
 
 				//Listed under its coil
 			ConnectionTableDockWidget table;
@@ -553,6 +555,11 @@ class tst_connectiontable : public QObject
 			Element *contact_symbol = drop(contact, QPointF(300, 100));
 			QVERIFY(contact_symbol);
 			QCOMPARE(contact_symbol->linkType(), Element::Slave);
+				//Its symbol's unnamed terminals take those names
+			QVERIFY(pin(contact_symbol, QStringLiteral("13")));
+			QVERIFY(pin(contact_symbol, QStringLiteral("14")));
+			QVERIFY(pin(contact_symbol, QStringLiteral("13"))->dockConductor().y()
+					< pin(contact_symbol, QStringLiteral("14"))->dockConductor().y());
 			QCOMPARE(contact_symbol->linkedElements(), QList<Element *>{coil_symbol});
 			QCOMPARE(ConnectionTable::coilOf(&project, contact), coil);
 
