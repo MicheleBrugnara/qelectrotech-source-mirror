@@ -28,6 +28,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QSettings>
 #include <QTimer>
 #include <QTreeWidget>
 #include <QVBoxLayout>
@@ -52,6 +53,7 @@ namespace {
 	}
 
 	constexpr int PathRole = Qt::UserRole + 1;
+	const QString LastQueryKey = QStringLiteral("connectiontable/last_search");
 }
 
 SymbolSearchDialog::SymbolSearchDialog(QWidget *parent) :
@@ -71,6 +73,7 @@ SymbolSearchDialog::SymbolSearchDialog(QWidget *parent) :
 	m_results->setObjectName(QStringLiteral("m_results"));
 	m_results->setHeaderLabels({tr("Symbol"), tr("Folder"), tr("Terminals")});
 	m_results->setRootIsDecorated(false);
+	m_results->setSelectionMode(QAbstractItemView::SingleSelection);
 	m_results->setUniformRowHeights(true);
 	m_results->setAlternatingRowColors(true);
 	m_results->header()->setSectionResizeMode(0, QHeaderView::Stretch);
@@ -85,8 +88,9 @@ SymbolSearchDialog::SymbolSearchDialog(QWidget *parent) :
 	ok->setEnabled(false);
 	connect(buttons, &QDialogButtonBox::accepted, this, &QDialog::accept);
 	connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
-	connect(m_results, &QTreeWidget::currentItemChanged, this,
-			[ok](QTreeWidgetItem *current) { ok->setEnabled(current); });
+	connect(m_results, &QTreeWidget::itemSelectionChanged, this, [this, ok]() {
+		ok->setEnabled(!m_results->selectedItems().isEmpty());
+	});
 	connect(m_results, &QTreeWidget::itemActivated, this, [this]() { accept(); });
 
 	m_timer = new QTimer(this);
@@ -102,10 +106,40 @@ SymbolSearchDialog::SymbolSearchDialog(QWidget *parent) :
 	});
 }
 
+/**
+	Search @p query; the last search made when it is empty, selected so
+	that typing replaces it
+*/
 void SymbolSearchDialog::setQuery(const QString &query)
 {
-	m_query->setText(query);
+	m_query->setText(query.isEmpty() ? lastQuery() : query);
+	m_query->selectAll();
 	search();
+}
+
+QString SymbolSearchDialog::lastQuery()
+{
+	return QSettings().value(LastQueryKey).toString();
+}
+
+void SymbolSearchDialog::keepQuery(const QString &query)
+{
+	if (!query.trimmed().isEmpty())
+		QSettings().setValue(LastQueryKey, query.trimmed());
+}
+
+/**
+	@return the symbols selected, in the order of the list
+*/
+QList<ElementsLocation> SymbolSearchDialog::locations() const
+{
+	QList<ElementsLocation> list;
+	for (int i = 0; i < m_results->topLevelItemCount(); ++i) {
+		const QTreeWidgetItem *item = m_results->topLevelItem(i);
+		if (item->isSelected())
+			list << ElementsLocation(item->data(0, PathRole).toString());
+	}
+	return list;
 }
 
 /**
@@ -144,7 +178,7 @@ void SymbolSearchDialog::search()
 		}
 	}
 	m_count->setText(found.isEmpty() ? tr("No symbol found.")
-									 : tr("%n symbol(s) found.", nullptr, found.size()));
+									 : tr("%n symbol(s) found.", nullptr, int(found.size())));
 	if (m_results->topLevelItemCount())
 		m_results->setCurrentItem(m_results->topLevelItem(0));
 }
@@ -160,5 +194,23 @@ ElementsLocation SymbolSearchDialog::choose(QWidget *parent, const QString &quer
 	dialog.setQuery(query);
 	if (dialog.exec() != QDialog::Accepted)
 		return ElementsLocation();
+	keepQuery(dialog.m_query->text());
 	return dialog.location();
+}
+
+/**
+	@brief SymbolSearchDialog::chooseMany
+	@return the symbols chosen, several with Ctrl or Shift, in a search
+	starting from @p query; none when the search is given up
+*/
+QList<ElementsLocation> SymbolSearchDialog::chooseMany(QWidget *parent, const QString &query)
+{
+	SymbolSearchDialog dialog(parent);
+	dialog.m_results->setSelectionMode(QAbstractItemView::ExtendedSelection);
+	dialog.m_count->setToolTip(tr("Ctrl or Shift and click to choose several."));
+	dialog.setQuery(query);
+	if (dialog.exec() != QDialog::Accepted)
+		return {};
+	keepQuery(dialog.m_query->text());
+	return dialog.locations();
 }

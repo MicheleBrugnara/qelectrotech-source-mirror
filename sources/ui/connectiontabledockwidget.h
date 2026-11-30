@@ -117,6 +117,8 @@ class ConnectionTableDockWidget : public QDockWidget
 		QString askLabel(const ElementsLocation &location);
 		QUuid newDevice(const ElementsLocation &location,
 						const LogicalModel::End &connect_to = LogicalModel::End());
+		void newDevices(const QList<ElementsLocation> &locations);
+		void duplicateDevice(const QUuid &device);
 		bool placeDevice(const QUuid &device, bool new_folio);
 		void renameDevice(const QUuid &device);
 		void editPins(const QUuid &device);

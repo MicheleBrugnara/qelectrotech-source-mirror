@@ -38297,6 +38297,10 @@ si possono utilizzare le seguenti variabili:
         <source>No terminal: right-click the component, Edit terminals..., or choose another symbol</source>
         <translation type="unfinished">Nessun morsetto: clic destro sul componente, Modifica morsetti..., oppure scegli un altro simbolo</translation>
     </message>
+    <message>
+        <source>Add another like this</source>
+        <translation type="unfinished">Aggiungi un altro uguale</translation>
+    </message>
 </context>
 <context>
     <name>SymbolSearchDialog</name>
@@ -38338,6 +38342,10 @@ si possono utilizzare le seguenti variabili:
     <message>
         <source>Few terminals: a drawing of the device, not a symbol to connect.</source>
         <translation type="unfinished">Pochi morsetti: è un disegno del dispositivo, non un simbolo da collegare.</translation>
+    </message>
+    <message>
+        <source>Ctrl or Shift and click to choose several.</source>
+        <translation type="unfinished">Ctrl o Maiusc e clic per sceglierne più di uno.</translation>
     </message>
 </context>
 </TS>

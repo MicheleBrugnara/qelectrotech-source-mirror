@@ -93,9 +93,7 @@ ConnectionTableDockWidget::ConnectionTableDockWidget(QWidget *parent) :
 		//The button searches the collections; its arrow lists the
 		//symbols used last
 	connect(m_new_button, &QToolButton::clicked, this, [this]() {
-		searchLibrary(QString(), [this](const ElementsLocation &location) {
-			newDevice(location);
-		});
+		newDevices(SymbolSearchDialog::chooseMany(this));
 	});
 	auto *new_menu = new QMenu(m_new_button);
 	m_new_button->setMenu(new_menu);
@@ -638,9 +636,7 @@ Terminal *ConnectionTableDockWidget::terminalOf(const QTreeWidgetItem *item) con
 void ConnectionTableDockWidget::onItemClicked(QTreeWidgetItem *item)
 {
 	if (item && item == m_library_item) {
-		searchLibrary(m_search->text().trimmed(), [this](const ElementsLocation &location) {
-			newDevice(location);
-		});
+		newDevices(SymbolSearchDialog::chooseMany(this, m_search->text().trimmed()));
 		return;
 	}
 	showOnFolio(elementOf(item), terminalOf(item));
@@ -799,6 +795,10 @@ void ConnectionTableDockWidget::onContextMenu(const QPoint &pos)
 		connect(pins, &QAction::triggered, this, [this, device]() {
 			editPins(device);
 		});
+		QAction *again = menu.addAction(QET::Icons::Add, tr("Add another like this"));
+		connect(again, &QAction::triggered, this, [this, device]() {
+			duplicateDevice(device);
+		});
 		QAction *label = menu.addAction(QET::Icons::EditRename, tr("Rename component..."));
 		connect(label, &QAction::triggered, this, [this, device]() {
 			renameDevice(device);
@@ -935,6 +935,8 @@ QUuid ConnectionTableDockWidget::newDevice(const ElementsLocation &location,
 		tell(tr("Open or create a project to add the component to."));
 		return QUuid();
 	}
+	if (!location.isElement())
+		return QUuid();
 	const QString label = askLabel(location);
 	if (label.isEmpty())
 		return QUuid();
@@ -953,6 +955,80 @@ QUuid ConnectionTableDockWidget::newDevice(const ElementsLocation &location,
 		m_tree->scrollToItem(row);
 	}
 	return device;
+}
+
+/**
+	@brief ConnectionTableDockWidget::newDevices
+	Add the components drawn as @p locations: one asks its label, several
+	take the next free label each (-K1, -K2...)
+*/
+void ConnectionTableDockWidget::newDevices(const QList<ElementsLocation> &locations)
+{
+	QList<ElementsLocation> wanted;
+	for (const ElementsLocation &location : locations)
+		if (location.isElement() && location.exist())
+			wanted << location;
+	if (wanted.size() == 1) {
+		newDevice(wanted.first());
+		return;
+	}
+	if (wanted.isEmpty())
+		return;
+	if (!m_project)
+		newDevice(ElementsLocation());	//only starts a project
+	if (!m_project)
+		return;
+	QUuid last;
+	for (const ElementsLocation &location : std::as_const(wanted)) {
+		const QString label = LogicalModel::nextLabel(
+					ConnectionTable::suggestedLabel(location),
+					ConnectionTable::usedLabels(m_project));
+		QString error;
+		const QUuid device = ConnectionTable::addDevice(
+					m_project, location, label.isEmpty() ? QStringLiteral("?") : label,
+					LogicalModel::End(), &error);
+		if (device.isNull()) {
+			tell(error);
+			break;
+		}
+		remember(location);
+		last = device;
+	}
+	reload();
+	if (QTreeWidgetItem *row = itemOf(last)) {
+		m_tree->setCurrentItem(row);
+		m_tree->scrollToItem(row);
+	}
+}
+
+/**
+	@brief ConnectionTableDockWidget::duplicateDevice
+	Add another component like @p device: same symbol and terminals, the
+	next free label
+*/
+void ConnectionTableDockWidget::duplicateDevice(const QUuid &device)
+{
+	const int index = m_project ? m_project->logicalModel().indexOf(device) : -1;
+	if (index < 0)
+		return;
+	const LogicalModel::Device model = m_project->logicalModel().devices.at(index);
+	const ElementsLocation location(model.symbol, m_project);
+	const QString label = LogicalModel::nextLabel(model.label,
+												  ConnectionTable::usedLabels(m_project));
+	QString error;
+	const QUuid copy = ConnectionTable::addDevice(m_project, location, label,
+												  LogicalModel::End(), &error);
+	if (copy.isNull()) {
+		tell(error);
+		return;
+	}
+	ConnectionTable::setDevicePins(m_project, copy, model.pins);
+	reload();
+	if (QTreeWidgetItem *row = itemOf(copy)) {
+		row->setExpanded(true);
+		m_tree->setCurrentItem(row);
+		m_tree->scrollToItem(row);
+	}
 }
 
 /**

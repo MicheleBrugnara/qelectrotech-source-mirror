@@ -42,11 +42,16 @@ class SymbolSearchDialog : public QDialog
 
 		void setQuery(const QString &query);
 		ElementsLocation location() const;
+		QList<ElementsLocation> locations() const;
 
 		static ElementsLocation choose(QWidget *parent, const QString &query = QString());
+		static QList<ElementsLocation> chooseMany(QWidget *parent,
+												  const QString &query = QString());
 
 	private:
 		void search();
+		static QString lastQuery();
+		static void keepQuery(const QString &query);
 
 	private:
 		QLineEdit *m_query = nullptr;
