@@ -208,6 +208,7 @@ class QETDiagramEditor : public QETMainWindow
 		void showProjectChanges(QETProject *project, qint64 from, qint64 to, QWidget *parent);
 		void slot_terminalNumbering();
 		void slot_cableNumbering();
+		void slot_numberAll();
 		void slot_reloadElementDrawings();
 		void slot_updateElementsFromCollections();
 		void slot_resetSymbolTexts();
@@ -352,6 +353,7 @@ class QETDiagramEditor : public QETMainWindow
 		*m_project_wiring_list_view,   ///< Action to show the wiring list read from the project database
 		*m_terminal_numbering,         ///< Action to launch terminal numbering
 		*m_cable_numbering,            ///< Action to open the cable numbering window (rule + numbering of every cable)
+		*m_number_all,                 ///< Action to number every element and wire of the project from a ready-made style
 		*m_add_cable_list,             ///< Add a cable list graphics item
 		*m_add_revision_table,         ///< Add a table of the project's revision history
 		*m_add_device_list,            ///< Add a table of the project's devices

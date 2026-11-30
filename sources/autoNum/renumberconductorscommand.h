@@ -72,6 +72,9 @@ class RenumberConductorsCommand final : public QUndoCommand
 
 		static Plan plan(QETProject *project, const QString &scheme,
 						 const QList<Diagram *> &folios);
+		static Plan plan(QETProject *project, const QString &scheme,
+						 const QList<Diagram *> &folios,
+						 const NumerotationContext &rule);
 
 		RenumberConductorsCommand(QETProject *project, const QString &scheme,
 								  Plan plan, const QString &text,
