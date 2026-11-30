@@ -720,17 +720,19 @@ namespace ConnectionTable
 		being added to the project first is taken into it, under its own
 		uuid, so that its connections stay as they are.
 	*/
-	bool setDeviceSection(QETProject *project, const QUuid &device, const QString &section)
+	namespace
 	{
-		if (!project || project->isReadOnly())
-			return false;
-		const QString path = normalizedSection(section);
-		LogicalModel after = project->logicalModel();
-		int index = after.indexOf(device);
-		if (index < 0) {
+			/// The index in @p model of the component @p device; a symbol
+			/// drawn without being added first is added, under its own
+			/// uuid. -1 when there is none.
+		int adopt(QETProject *project, LogicalModel &model, const QUuid &device)
+		{
+			const int index = model.indexOf(device);
+			if (index >= 0)
+				return index;
 			Element *element = findElement(project, device);
 			if (!element)
-				return false;
+				return -1;
 			LogicalModel::Device adopted;
 			adopted.uuid = element->uuid();
 			adopted.placed = element->uuid();
@@ -740,9 +742,20 @@ namespace ConnectionTable
 			for (const QString &pin : pinNames(element))
 				if (!pin.isEmpty() && !adopted.pins.contains(pin))
 					adopted.pins << pin;
-			after.devices.append(adopted);
-			index = after.devices.size() - 1;
+			model.devices.append(adopted);
+			return int(model.devices.size()) - 1;
 		}
+	}
+
+	bool setDeviceSection(QETProject *project, const QUuid &device, const QString &section)
+	{
+		if (!project || project->isReadOnly())
+			return false;
+		const QString path = normalizedSection(section);
+		LogicalModel after = project->logicalModel();
+		const int index = adopt(project, after, device);
+		if (index < 0)
+			return false;
 		if (after.devices.at(index).section == path && after == project->logicalModel())
 			return false;
 		after.devices[index].section = path;
@@ -1162,6 +1175,78 @@ namespace ConnectionTable
 			 ? QObject::tr("Add a normally closed contact of %1").arg(device.label)
 			 : QObject::tr("Add a normally open contact of %1").arg(device.label));
 		return device.uuid;
+	}
+
+	bool isContact(QETProject *project, const QUuid &device)
+	{
+		if (!project || device.isNull())
+			return false;
+		const LogicalModel &model = project->logicalModel();
+		const int index = model.indexOf(device);
+		if (index >= 0 && model.devices.at(index).placed.isNull()) {
+			const ElementsLocation location(model.devices.at(index).symbol, project);
+			return location.exist()
+				&& location.xml().attribute(QStringLiteral("link_type"))
+					   == QLatin1String("slave");
+		}
+		Element *drawn = drawnAs(project, device);
+		return drawn && drawn->linkType() == Element::Slave;
+	}
+
+	QList<QUuid> coils(QETProject *project)
+	{
+		QList<QUuid> list;
+		if (!project)
+			return list;
+		for (const LogicalModel::Device &device : project->logicalModel().devices)
+			if (isCoil(project, device.uuid))
+				list << device.uuid;
+		for (Diagram *diagram : project->diagrams())
+			for (Element *element : diagram->elements())
+				if (element->linkType() == Element::Master
+					&& project->logicalModel().indexOfPlaced(element->uuid()) < 0
+					&& isCoil(project, element->uuid()))
+					list << element->uuid();
+		return list;
+	}
+
+	bool setCoil(QETProject *project, const QUuid &contact, const QUuid &coil,
+				 QString *error)
+	{
+		if (!project || project->isReadOnly()) {
+			fail(error, QObject::tr("The project is read only."));
+			return false;
+		}
+		if (!isContact(project, contact) || !isCoil(project, coil)) {
+			fail(error, QObject::tr("Only a contact can be linked to a coil."));
+			return false;
+		}
+		const LogicalModel &before = project->logicalModel();
+		LogicalModel after = before;
+		const int index = adopt(project, after, contact);
+		if (index < 0)
+			return false;
+		after.devices[index].master = coil;
+		if (after.devices.at(index).placed.isNull())
+			after.devices[index].label = deviceLabel(project, coil);
+
+		auto *undo = new QUndoCommand(QObject::tr("Link %1 to the coil %2")
+									  .arg(after.devices.at(index).label,
+										   deviceLabel(project, coil)));
+		Element *drawn_contact = drawnAs(project, contact);
+		Element *drawn_coil = drawnAs(project, coil);
+		if (drawn_contact && drawn_coil) {
+			if (!LinkElementCommand::isLinkable(drawn_contact, drawn_coil)) {
+				delete undo;
+				fail(error, QObject::tr("This contact cannot be linked to this coil: "
+										"it may be linked to another one already."));
+				return false;
+			}
+			(new LinkElementCommand(drawn_contact, undo))->setLink(drawn_coil);
+		}
+		new SetLogicalModelCommand(project, before, after, QString(), undo);
+		project->undoStack()->push(undo);
+		return true;
 	}
 
 	/**

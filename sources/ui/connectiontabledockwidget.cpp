@@ -1035,6 +1035,42 @@ void ConnectionTableDockWidget::onContextMenu(const QPoint &pos)
 			addContact(coil, true);
 		});
 	}
+	if (end.pin.isEmpty() && potential < 0
+		&& ConnectionTable::isContact(m_project, end.device)) {
+		menu.addSeparator();
+		const QUuid contact = end.device;
+		const QUuid current = ConnectionTable::coilOf(m_project, contact);
+		QMenu *link = menu.addMenu(QET::Icons::Add, current.isNull()
+								   ? tr("Link to a coil") : tr("Link to another coil"));
+		QList<QPair<QString, QUuid>> coils;
+		for (const QUuid &coil : ConnectionTable::coils(m_project))
+			if (coil != current)
+				coils.append({ConnectionTable::deviceLabel(m_project, coil), coil});
+		QCollator collator;
+		collator.setNumericMode(true);
+		std::sort(coils.begin(), coils.end(), [&collator](const auto &a, const auto &b) {
+			return collator.compare(a.first, b.first) < 0;
+		});
+		for (const auto &coil : std::as_const(coils)) {
+			QAction *action = link->addAction(coil.first);
+			const QUuid uuid = coil.second;
+			connect(action, &QAction::triggered, this, [this, contact, uuid]() {
+				linkToCoil(contact, uuid);
+			});
+		}
+		if (!coils.isEmpty())
+			link->addSeparator();
+		QAction *fresh = link->addAction(QET::Icons::Add, tr("New coil..."));
+		connect(fresh, &QAction::triggered, this, [this, contact]() {
+			const ElementsLocation location =
+					SymbolSearchDialog::choose(this, tr("coil"));
+			if (!location.isElement())
+				return;
+			const QUuid coil = newDevice(location);
+			if (!coil.isNull())
+				linkToCoil(contact, coil);
+		});
+	}
 	if (end.pin.isEmpty() && potential < 0) {
 		menu.addSeparator();
 		const QUuid device = end.device;
@@ -1368,6 +1404,24 @@ void ConnectionTableDockWidget::duplicateDevice(const QUuid &device)
 	reload();
 	if (QTreeWidgetItem *row = itemOf(copy)) {
 		row->setExpanded(true);
+		m_tree->setCurrentItem(row);
+		m_tree->scrollToItem(row);
+	}
+}
+
+/**
+	@brief ConnectionTableDockWidget::linkToCoil
+	Make @p contact a contact of @p coil, and show it under the coil
+*/
+void ConnectionTableDockWidget::linkToCoil(const QUuid &contact, const QUuid &coil)
+{
+	QString error;
+	if (!ConnectionTable::setCoil(m_project, contact, coil, &error)) {
+		tell(error);
+		return;
+	}
+	reload();
+	if (QTreeWidgetItem *row = itemOf(contact)) {
 		m_tree->setCurrentItem(row);
 		m_tree->scrollToItem(row);
 	}

@@ -80,6 +80,24 @@ class tst_connectiontable : public QObject
 					   + terminal(0, 20, QStringLiteral("s"), QStringLiteral("A2"))));
 	}
 
+		//A relay coil import/relay.elmt, A1 on top, A2 below
+	static bool defineRelay(QETProject *project)
+	{
+		QDomDocument definition;
+		if (!definition.setContent(QString(
+				R"(<definition type="element" link_type="master" uuid="%1" width="60" height="60" hotspot_x="30" hotspot_y="30">
+<names><name lang="en">relay</name></names>
+<kindInformations><kindInformation name="type">coil</kindInformation></kindInformations>
+<description><line x1="-10" y1="-10" x2="10" y2="10"/>%2%3</description></definition>)")
+				.arg(QUuid::createUuid().toString(),
+					 terminal(0, -20, QStringLiteral("n"), QStringLiteral("A1")),
+					 terminal(0, 20, QStringLiteral("s"), QStringLiteral("A2")))))
+			return false;
+		return project->embeddedElementCollection()->addElementDefinition(
+					QStringLiteral("import"), QStringLiteral("relay"),
+					definition.documentElement());
+	}
+
 	static ElementsLocation location(QETProject *project, const QString &file)
 	{
 		return ElementsLocation(QStringLiteral("embed://import/%1.elmt").arg(file), project);
@@ -487,18 +505,7 @@ class tst_connectiontable : public QObject
 		{
 			QETProject project;
 			Diagram *folio = project.addNewDiagram();
-			QDomDocument definition;
-			QVERIFY(definition.setContent(QString(
-				R"(<definition type="element" link_type="master" uuid="%1" width="60" height="60" hotspot_x="30" hotspot_y="30">
-<names><name lang="en">relay</name></names>
-<kindInformations><kindInformation name="type">coil</kindInformation></kindInformations>
-<description><line x1="-10" y1="-10" x2="10" y2="10"/>%2%3</description></definition>)")
-				.arg(QUuid::createUuid().toString(),
-					 terminal(0, -20, QStringLiteral("n"), QStringLiteral("A1")),
-					 terminal(0, 20, QStringLiteral("s"), QStringLiteral("A2")))));
-			QVERIFY(project.embeddedElementCollection()->addElementDefinition(
-						QStringLiteral("import"), QStringLiteral("relay"),
-						definition.documentElement()));
+			QVERIFY(defineRelay(&project));
 			defineAll(&project);
 			const QUuid coil = ConnectionTable::addDevice(
 						&project, location(&project, QStringLiteral("relay")), QStringLiteral("-K1"));
@@ -550,6 +557,52 @@ class tst_connectiontable : public QObject
 			project.undoStack()->undo();
 			QVERIFY(coil_symbol->linkedElements().isEmpty());
 			Q_UNUSED(folio)
+		}
+
+		void aCoilIsGivenToAContact()
+		{
+			QETProject project;
+			Diagram *folio = project.addNewDiagram();
+			QVERIFY(defineRelay(&project));
+				//A contact drawn by hand, linked to nothing
+			int state = 0;
+			ElementsLocation common(QStringLiteral(
+				"common://10_electric/10_allpole/310_relays_contactors_contacts/"
+				"02_contacts_cross_referencing/01_auxiliary_contacts/con_simple.elmt"));
+			const ElementsLocation imported = project.importElement(common);
+			QVERIFY(imported.exist());
+			Element *contact = ElementFactory::Instance()->createElement(imported, nullptr, &state);
+			QVERIFY(!state && contact);
+			folio->addItem(contact);
+			QVERIFY(ConnectionTable::isContact(&project, contact->uuid()));
+			QVERIFY(ConnectionTable::coils(&project).isEmpty());
+
+				//A coil added, not drawn: the contact waits for it
+			const QUuid coil = ConnectionTable::addDevice(
+						&project, location(&project, QStringLiteral("relay")), QStringLiteral("-K1"));
+			QCOMPARE(ConnectionTable::coils(&project), QList<QUuid>{coil});
+			QString error;
+			QVERIFY2(ConnectionTable::setCoil(&project, contact->uuid(), coil, &error),
+					 qPrintable(error));
+			QCOMPARE(ConnectionTable::coilOf(&project, contact->uuid()), coil);
+			QVERIFY(contact->isFree());
+
+				//Drawn: linked
+			Element *coil_symbol = place(folio, QStringLiteral("relay"), QPointF(100, 100), QString());
+			QVERIFY(coil_symbol);
+			auto *undo = new QUndoCommand(QStringLiteral("place"));
+			ConnectionTable::finishPlacing(coil_symbol, coil, undo);
+			project.undoStack()->push(undo);
+			QCOMPARE(contact->linkedElements(), QList<Element *>{coil_symbol});
+
+				//Undone, then linked at once, both drawn
+			project.undoStack()->undo();
+			QVERIFY(contact->isFree());
+			project.undoStack()->undo();
+			QVERIFY(ConnectionTable::coilOf(&project, contact->uuid()).isNull());
+			QVERIFY2(ConnectionTable::setCoil(&project, contact->uuid(), coil_symbol->uuid(),
+											  &error), qPrintable(error));
+			QCOMPARE(contact->linkedElements(), QList<Element *>{coil_symbol});
 		}
 };
 

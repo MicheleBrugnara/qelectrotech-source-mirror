@@ -121,6 +121,7 @@ class ConnectionTableDockWidget : public QDockWidget
 		void newDevices(const QList<ElementsLocation> &locations);
 		void duplicateDevice(const QUuid &device);
 		void addContact(const QUuid &coil, bool closed);
+		void linkToCoil(const QUuid &contact, const QUuid &coil);
 		bool placeDevice(const QUuid &device, bool new_folio);
 		void renameDevice(const QUuid &device);
 		void editPins(const QUuid &device);

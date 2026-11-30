@@ -118,6 +118,15 @@ namespace ConnectionTable
 		/// @p coil, to place: linked to the coil once both are drawn
 	QUuid addContact(QETProject *project, const QUuid &coil, bool closed,
 					 QString *error = nullptr);
+		/// Whether @p device, a component or a symbol drawn, is a contact
+		/// that can be linked to a coil
+	bool isContact(QETProject *project, const QUuid &device);
+		/// The coils of the project: components, and symbols drawn
+	QList<QUuid> coils(QETProject *project);
+		/// Make @p contact a contact of @p coil: linked now if both are
+		/// drawn, else once they are
+	bool setCoil(QETProject *project, const QUuid &contact, const QUuid &coil,
+				 QString *error = nullptr);
 
 	DiagramEventAddElement *beginPlacing(QETProject *project, const QUuid &device,
 										 Diagram *diagram, const QPointF &pos);

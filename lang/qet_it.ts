@@ -29153,6 +29153,18 @@ Come vuoi posizionarle?</translation>
         <translation type="unfinished">Questa non è una bobina.</translation>
     </message>
     <message>
+        <source>Only a contact can be linked to a coil.</source>
+        <translation type="unfinished">Solo un contatto può essere collegato a una bobina.</translation>
+    </message>
+    <message>
+        <source>Link %1 to the coil %2</source>
+        <translation type="unfinished">Collega %1 alla bobina %2</translation>
+    </message>
+    <message>
+        <source>This contact cannot be linked to this coil: it may be linked to another one already.</source>
+        <translation type="unfinished">Questo contatto non può essere collegato a questa bobina: forse è già collegato a un&apos;altra.</translation>
+    </message>
+    <message>
         <source>Add a normally open contact of %1</source>
         <translation type="unfinished">Aggiungi un contatto NA di %1</translation>
     </message>
@@ -38344,6 +38356,22 @@ si possono utilizzare le seguenti variabili:
     <message>
         <source>Add normally closed contact</source>
         <translation type="unfinished">Aggiungi contatto NC</translation>
+    </message>
+    <message>
+        <source>Link to a coil</source>
+        <translation type="unfinished">Collega a una bobina</translation>
+    </message>
+    <message>
+        <source>Link to another coil</source>
+        <translation type="unfinished">Collega a un&apos;altra bobina</translation>
+    </message>
+    <message>
+        <source>New coil...</source>
+        <translation type="unfinished">Nuova bobina...</translation>
+    </message>
+    <message>
+        <source>coil</source>
+        <translation type="unfinished">bobina</translation>
     </message>
     <message>
         <source>Contact of %1, linked to it once both are drawn</source>
