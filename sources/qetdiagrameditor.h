@@ -209,6 +209,7 @@ class QETDiagramEditor : public QETMainWindow
 		void slot_terminalNumbering();
 		void slot_cableNumbering();
 		void slot_numberAll();
+		void setSimpleWorkspace(bool simple);
 		void slot_reloadElementDrawings();
 		void slot_updateElementsFromCollections();
 		void slot_resetSymbolTexts();
@@ -429,6 +430,8 @@ class QETDiagramEditor : public QETMainWindow
 
 		ElementPickerPopup *elementPicker();
 		QAction *m_show_element_picker = nullptr;
+			/// Shows only what drawing needs; off brings the rest back
+		QAction *m_simple_workspace = nullptr;
 		QAction *m_show_shortcut_bar = nullptr;
 		QAction *m_repeat_last_command = nullptr;
 			/// What Enter on the folio repeats
