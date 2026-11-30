@@ -87,10 +87,29 @@ void LogicalModel::removeDevice(const QUuid &device)
 	const int index = indexOf(device);
 	if (index >= 0)
 		devices.removeAt(index);
+	const int potential = indexOfPotential(device);
+	if (potential >= 0)
+		potentials.removeAt(potential);
 	for (int i = connections.size() - 1; i >= 0; --i)
 		if (connections.at(i).from.device == device
 			|| connections.at(i).to.device == device)
 			connections.removeAt(i);
+}
+
+int LogicalModel::indexOfPotential(const QUuid &uuid) const
+{
+	for (int i = 0; i < potentials.size(); ++i)
+		if (potentials.at(i).uuid == uuid)
+			return i;
+	return -1;
+}
+
+int LogicalModel::indexOfPotential(const QString &name) const
+{
+	for (int i = 0; i < potentials.size(); ++i)
+		if (potentials.at(i).name.compare(name, Qt::CaseInsensitive) == 0)
+			return i;
+	return -1;
 }
 
 bool LogicalModel::labelIsUsed(const QString &label) const
@@ -190,6 +209,12 @@ QDomElement LogicalModel::toXml(QDomDocument &document) const
 		}
 		root.appendChild(e);
 	}
+	for (const Potential &potential : potentials) {
+		QDomElement e = document.createElement(QStringLiteral("potential"));
+		e.setAttribute(QStringLiteral("uuid"), potential.uuid.toString());
+		e.setAttribute(QStringLiteral("name"), potential.name);
+		root.appendChild(e);
+	}
 	for (const Connection &connection : connections) {
 		QDomElement e = document.createElement(QStringLiteral("connection"));
 		e.setAttribute(QStringLiteral("from"), connection.from.device.toString());
@@ -219,6 +244,13 @@ LogicalModel LogicalModel::fromXml(const QDomElement &element)
 			 p = p.nextSiblingElement(QStringLiteral("pin")))
 			device.pins.append(p.attribute(QStringLiteral("name")));
 		model.devices.append(device);
+	}
+	for (QDomElement e = element.firstChildElement(QStringLiteral("potential")); !e.isNull();
+		 e = e.nextSiblingElement(QStringLiteral("potential"))) {
+		const Potential potential{QUuid(e.attribute(QStringLiteral("uuid"))),
+								  e.attribute(QStringLiteral("name"))};
+		if (!potential.uuid.isNull())
+			model.potentials.append(potential);
 	}
 	for (QDomElement e = element.firstChildElement(QStringLiteral("connection")); !e.isNull();
 		 e = e.nextSiblingElement(QStringLiteral("connection"))) {

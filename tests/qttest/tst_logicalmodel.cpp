@@ -67,6 +67,25 @@ class tst_logicalmodel : public QObject
 			QVERIFY(again == model);
 		}
 
+		void potentialsAreKept()
+		{
+			LogicalModel model = sample();
+			const LogicalModel::Potential supply{QUuid::createUuid(), QStringLiteral("+24V")};
+			model.potentials << supply;
+			const LogicalModel::End a2{model.devices.at(1).uuid, QStringLiteral("A2")};
+			QVERIFY(model.connect(a2, {supply.uuid, QString()}));
+			QCOMPARE(model.indexOfPotential(QStringLiteral("+24v")), 0);
+			QCOMPARE(model.indexOfPotential(supply.uuid), 0);
+
+			QDomDocument document;
+			document.appendChild(model.toXml(document));
+			QVERIFY(LogicalModel::fromXml(document.documentElement()) == model);
+
+			model.removeDevice(supply.uuid);
+			QVERIFY(model.potentials.isEmpty());
+			QCOMPARE(model.connections.size(), 1);
+		}
+
 		void twoEndsAreConnectedOnce()
 		{
 			LogicalModel model = sample();

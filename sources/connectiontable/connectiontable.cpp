@@ -397,6 +397,9 @@ namespace ConnectionTable
 	{
 		if (!project)
 			return QString();
+		const int potential = project->logicalModel().indexOfPotential(device);
+		if (potential >= 0)
+			return project->logicalModel().potentials.at(potential).name;
 		const int index = project->logicalModel().indexOf(device);
 		if (index >= 0)
 			return project->logicalModel().devices.at(index).label;
@@ -406,6 +409,9 @@ namespace ConnectionTable
 	QString endText(QETProject *project, const End &end)
 	{
 		const QString label = deviceLabel(project, end.device);
+		if (end.pin.isEmpty() && project
+			&& project->logicalModel().indexOfPotential(end.device) >= 0)
+			return label;
 		return QStringLiteral("%1:%2").arg(label.isEmpty() ? QStringLiteral("?") : label,
 										   end.pin.isEmpty() ? QStringLiteral("?") : end.pin);
 	}
@@ -542,6 +548,102 @@ namespace ConnectionTable
 	}
 
 	/**
+		@return the terminal drawn on @p diagram and connected in @p model
+		to the potential @p potential that is nearest to @p near, not
+		@p near nor one already wired to it; nullptr when none
+	*/
+	Terminal *nearestOnPotential(QETProject *project, const LogicalModel &model,
+								 const QUuid &potential, Diagram *diagram, Terminal *near)
+	{
+		if (!near || !diagram)
+			return nullptr;
+		Terminal *best = nullptr;
+		qreal best_distance = 0;
+		for (const auto &connection : model.connectionsOf(End{potential, QString()})) {
+			Terminal *other = terminalOf(project, connection.other(End{potential, QString()}));
+			if (!other || other == near || other->diagram() != diagram
+				|| other->isLinkedTo(near) || !near->canBeLinkedTo(other))
+				continue;
+			const QPointF d = other->dockConductor() - near->dockConductor();
+			const qreal distance = d.x() * d.x() + d.y() * d.y();
+			if (!best || distance < best_distance) {
+				best = other;
+				best_distance = distance;
+			}
+		}
+		return best;
+	}
+
+	/**
+		@brief connectToPotential
+		Connect @p end to the potential named @p name, made when the project
+		has none of that name. Drawn, it is wired to the nearest terminal
+		of the same potential on its folio, if any.
+	*/
+	bool connectToPotential(QETProject *project, const End &end, const QString &name,
+							QString *error)
+	{
+		if (!project || project->isReadOnly()) {
+			fail(error, QObject::tr("The project is read only."));
+			return false;
+		}
+		const QString wanted = name.trimmed();
+		if (wanted.isEmpty() || end.pin.isEmpty())
+			return false;
+		const LogicalModel &before = project->logicalModel();
+		LogicalModel after = before;
+		int index = after.indexOfPotential(wanted);
+		if (index < 0) {
+			after.potentials.append({QUuid::createUuid(), wanted});
+			index = after.potentials.size() - 1;
+		}
+		const QUuid potential = after.potentials.at(index).uuid;
+		if (!after.connect(end, End{potential, QString()})) {
+			fail(error, QObject::tr("This terminal is already on %1.").arg(wanted));
+			return false;
+		}
+		auto *undo = new QUndoCommand(QObject::tr("Connect %1 to %2")
+									  .arg(endText(project, end), wanted));
+		if (Terminal *here = terminalOf(project, end)) {
+			if (Terminal *there = nearestOnPotential(project, before, potential,
+													 here->diagram(), here))
+				addWire(here, there, here->diagram(), undo);
+		}
+		new SetLogicalModelCommand(project, before, after, QString(), undo);
+		project->undoStack()->push(undo);
+		return true;
+	}
+
+	bool renamePotential(QETProject *project, const QUuid &potential, const QString &name)
+	{
+		if (!project || project->isReadOnly() || name.trimmed().isEmpty())
+			return false;
+		LogicalModel after = project->logicalModel();
+		const int index = after.indexOfPotential(potential);
+		const int other = after.indexOfPotential(name.trimmed());
+		if (index < 0 || (other >= 0 && other != index)
+			|| after.potentials.at(index).name == name.trimmed())
+			return false;
+		after.potentials[index].name = name.trimmed();
+		push(project, after, QObject::tr("Rename the potential %1").arg(name.trimmed()));
+		return true;
+	}
+
+		/// Take the potential out of the project, with what is connected
+		/// to it; its wires stay
+	bool removePotential(QETProject *project, const QUuid &potential)
+	{
+		if (!project || project->isReadOnly()
+			|| project->logicalModel().indexOfPotential(potential) < 0)
+			return false;
+		const QString name = deviceLabel(project, potential);
+		LogicalModel after = project->logicalModel();
+		after.removeDevice(potential);
+		push(project, after, QObject::tr("Delete the potential %1").arg(name));
+		return true;
+	}
+
+	/**
 		Give the component @p device the terminals @p pins, e.g. the I/O
 		of a PLC whose symbol has none; the connections of the terminals
 		taken away go with them
@@ -624,6 +726,13 @@ namespace ConnectionTable
 				continue;
 			const End other = connection.other(mine);
 			Terminal *here = pinOf(placed, mine.pin);
+				//On a potential: wired to the nearest of it, and stays on it
+			if (before.indexOfPotential(other.device) >= 0) {
+				if (Terminal *there = nearestOnPotential(project, before, other.device,
+														 diagram, here))
+					addWire(here, there, diagram, undo);
+				continue;
+			}
 			Terminal *there = other.device == device ? pinOf(placed, other.pin)
 													 : terminalOf(project, other);
 			if (!here || !there || here == there || there->diagram() != diagram

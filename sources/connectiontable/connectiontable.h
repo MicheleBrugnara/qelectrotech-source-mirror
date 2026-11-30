@@ -89,6 +89,10 @@ namespace ConnectionTable
 	void disconnectEnds(QETProject *project, const End &a, const End &b);
 	bool removeDevice(QETProject *project, const QUuid &device);
 	bool relabelDevice(QETProject *project, const QUuid &device, const QString &label);
+	bool connectToPotential(QETProject *project, const End &end, const QString &name,
+							QString *error = nullptr);
+	bool renamePotential(QETProject *project, const QUuid &potential, const QString &name);
+	bool removePotential(QETProject *project, const QUuid &potential);
 	bool setDevicePins(QETProject *project, const QUuid &device, const QStringList &pins);
 
 	DiagramEventAddElement *beginPlacing(QETProject *project, const QUuid &device,

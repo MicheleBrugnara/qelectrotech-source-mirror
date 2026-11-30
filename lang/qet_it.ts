@@ -29180,6 +29180,18 @@ Come vuoi posizionarle?</translation>
         <source>Change the terminals of %1</source>
         <translation type="unfinished">Modifica i morsetti di %1</translation>
     </message>
+    <message>
+        <source>This terminal is already on %1.</source>
+        <translation type="unfinished">Questo morsetto è già su %1.</translation>
+    </message>
+    <message>
+        <source>Rename the potential %1</source>
+        <translation type="unfinished">Rinomina il potenziale %1</translation>
+    </message>
+    <message>
+        <source>Delete the potential %1</source>
+        <translation type="unfinished">Elimina il potenziale %1</translation>
+    </message>
     <message numerus="yes">
         <location filename="../sources/replacesymbols.cpp" line="174"/>
         <source>Replace %n symbol(s)</source>
@@ -38237,6 +38249,49 @@ si possono utilizzare le seguenti variabili:
     <message>
         <source>Terminals of %1, one per line. A range is expanded: I0.0-I1.5, Q0.0-Q0.5, X1:1-8.</source>
         <translation type="unfinished">Morsetti di %1, uno per riga. Gli intervalli vengono espansi: I0.0-I1.5, Q0.0-Q0.5, X1:1-8.</translation>
+    </message>
+    <message>
+        <source>Potential</source>
+        <translation type="unfinished">Potenziale</translation>
+    </message>
+    <message>
+        <source>Not on the symbol: kept in the project, not drawn.</source>
+        <translation type="unfinished">Non è nel simbolo: resta nel progetto, non disegnato.</translation>
+    </message>
+    <message>
+        <source>Connect to potential...</source>
+        <translation type="unfinished">Collega a potenziale...</translation>
+    </message>
+    <message>
+        <source>Rename potential...</source>
+        <translation type="unfinished">Rinomina potenziale...</translation>
+    </message>
+    <message>
+        <source>Rename potential</source>
+        <translation type="unfinished">Rinomina potenziale</translation>
+    </message>
+    <message>
+        <source>Name of the potential:</source>
+        <translation type="unfinished">Nome del potenziale:</translation>
+    </message>
+    <message>
+        <source>Delete potential</source>
+        <translation type="unfinished">Elimina potenziale</translation>
+    </message>
+    <message>
+        <source>Connect to potential</source>
+        <translation type="unfinished">Collega a potenziale</translation>
+    </message>
+    <message>
+        <source>Connect %1 to the potential (or type a new one):</source>
+        <translation type="unfinished">Collega %1 al potenziale (o scrivine uno nuovo):</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n terminal(s)</source>
+        <translation type="unfinished">
+            <numerusform>%n morsetto</numerusform>
+            <numerusform>%n morsetti</numerusform>
+        </translation>
     </message>
 </context>
 <context>

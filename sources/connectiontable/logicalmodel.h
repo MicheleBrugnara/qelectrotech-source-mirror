@@ -45,6 +45,7 @@
 	    <pin name="I0.0"/>
 	  </device>
 	  <connection from="{...}" from_pin="I0.0" to="{...}" to_pin="1"/>
+	  <potential uuid="{...}" name="+24V"/>
 	</logicaldevices>
 	@endcode
 	A project without components to place is saved as before.
@@ -86,11 +87,24 @@ class LogicalModel
 		};
 
 		QList<Device> devices;
-		QList<Connection> connections;
+			/// A named potential, as +24V, 0V, L1, PE: a terminal is
+			/// connected to it as to the end {uuid, ""}
+		struct Potential
+		{
+			QUuid uuid;
+			QString name;
+			bool operator==(const Potential &o) const
+			{return uuid == o.uuid && name == o.name;}
+		};
 
-		bool isEmpty() const {return devices.isEmpty() && connections.isEmpty();}
+		QList<Connection> connections;
+		QList<Potential> potentials;
+
+		bool isEmpty() const
+		{return devices.isEmpty() && connections.isEmpty() && potentials.isEmpty();}
 		bool operator==(const LogicalModel &o) const
-		{return devices == o.devices && connections == o.connections;}
+		{return devices == o.devices && connections == o.connections
+				&& potentials == o.potentials;}
 		bool operator!=(const LogicalModel &o) const {return !(*this == o);}
 
 		int indexOf(const QUuid &device) const;
@@ -99,6 +113,8 @@ class LogicalModel
 		bool connect(const End &a, const End &b);
 		void disconnect(const End &a, const End &b);
 		void removeDevice(const QUuid &device);
+		int indexOfPotential(const QUuid &uuid) const;
+		int indexOfPotential(const QString &name) const;
 		bool labelIsUsed(const QString &label) const;
 
 		QDomElement toXml(QDomDocument &document) const;

@@ -278,6 +278,9 @@ void ConnectionTableDockWidget::reload()
 	for (Element *element : std::as_const(elements))
 		drawn.insert(element->uuid(), element);
 	auto labelOf = [&model, &drawn](const QUuid &device) {
+		const int potential = model.indexOfPotential(device);
+		if (potential >= 0)
+			return model.potentials.at(potential).name;
 		const int index = model.indexOf(device);
 		if (index >= 0)
 			return model.devices.at(index).label;
@@ -285,13 +288,21 @@ void ConnectionTableDockWidget::reload()
 	};
 	auto endText = [&labelOf](const LogicalModel::End &end) {
 		const QString label = labelOf(end.device);
+		if (end.pin.isEmpty())
+			return label;
 		return QStringLiteral("%1:%2").arg(
 					label.isEmpty() ? QStringLiteral("?") : label, end.pin);
 	};
 	auto toDraw = [&model, &endText](const LogicalModel::End &end) {
 		QStringList list;
-		for (const auto &connection : model.connectionsOf(end))
-			list << tr("%1 (to draw)").arg(endText(connection.other(end)));
+		for (const auto &connection : model.connectionsOf(end)) {
+			const LogicalModel::End other = connection.other(end);
+				//A potential is not a wire to draw
+			if (model.indexOfPotential(other.device) >= 0)
+				list << endText(other);
+			else
+				list << tr("%1 (to draw)").arg(endText(other));
+		}
 		return list;
 	};
 
@@ -313,7 +324,36 @@ void ConnectionTableDockWidget::reload()
 				&& row.pin == current_row.pin;
 	};
 
-		//The components not drawn yet, first
+		//The potentials, then the components not drawn yet
+	for (const LogicalModel::Potential &potential : model.potentials) {
+		auto *potential_item = new QTreeWidgetItem(m_tree);
+		potential_item->setText(NameColumn, potential.name);
+		potential_item->setText(SymbolColumn, tr("Potential"));
+		potential_item->setIcon(NameColumn, QET::Icons::Conductor);
+		QFont font = potential_item->font(NameColumn);
+		font.setBold(true);
+		potential_item->setFont(NameColumn, font);
+		const Row potential_row{nullptr, nullptr, potential.uuid, QString()};
+		m_rows.insert(potential_item, potential_row);
+		if (isCurrent(potential_row))
+			current = potential_item;
+		const LogicalModel::End end{potential.uuid, QString()};
+		QStringList members;
+		for (const auto &connection : model.connectionsOf(end))
+			members << endText(connection.other(end));
+		std::stable_sort(members.begin(), members.end(),
+						 [&collator](const QString &a, const QString &b) {
+			return collator.compare(a, b) < 0;
+		});
+		potential_item->setText(ConnectedColumn, tr("%n terminal(s)", nullptr, int(members.size())));
+		for (const QString &member : std::as_const(members)) {
+				//Not a row of its own: its terminal has one
+			auto *member_item = new QTreeWidgetItem(potential_item);
+			member_item->setText(NameColumn, member);
+		}
+		potential_item->setExpanded(expanded.contains(potential.uuid));
+	}
+
 	for (const LogicalModel::Device &device : model.devices) {
 		if (drawn.contains(device.placed))
 			continue;
@@ -433,6 +473,32 @@ void ConnectionTableDockWidget::reload()
 			if (isCurrent(pin_row))
 				current = pin_item;
 		}
+			//Terminals written by hand that the symbol has not
+		if (logical >= 0) {
+			const QStringList drawn_names = pins.values();
+			for (const QString &pin : model.devices.at(logical).pins) {
+				if (drawn_names.contains(pin))
+					continue;
+				auto *pin_item = new QTreeWidgetItem(element_item);
+				pin_item->setText(NameColumn, pin);
+				pin_item->setForeground(NameColumn, faded);
+				pin_item->setToolTip(NameColumn,
+					tr("Not on the symbol: kept in the project, not drawn."));
+				QStringList others;
+				for (const auto &connection : model.connectionsOf({device, pin}))
+					others << endText(connection.other({device, pin}));
+				if (others.isEmpty()) {
+					pin_item->setText(ConnectedColumn, tr("free"));
+					pin_item->setForeground(ConnectedColumn, faded);
+				} else {
+					pin_item->setText(ConnectedColumn, others.join(QStringLiteral(", ")));
+				}
+				const Row pin_row{element, nullptr, device, pin};
+				m_rows.insert(pin_item, pin_row);
+				if (isCurrent(pin_row))
+					current = pin_item;
+			}
+		}
 		element_item->setExpanded(expanded.contains(device));
 	}
 
@@ -513,7 +579,8 @@ void ConnectionTableDockWidget::updateLibraryItem()
 QTreeWidgetItem *ConnectionTableDockWidget::itemOf(const Element *element) const
 {
 	for (auto it = m_rows.constBegin(); it != m_rows.constEnd(); ++it)
-		if (it.value().element.data() == element && !it.value().terminal)
+		if (it.value().element.data() == element && !it.value().terminal
+			&& it.value().pin.isEmpty())
 			return it.key();
 	return nullptr;
 }
@@ -644,6 +711,10 @@ void ConnectionTableDockWidget::onContextMenu(const QPoint &pos)
 		connect(wire, &QAction::triggered, this, [this, end]() {
 			connectTo(end);
 		});
+		QAction *supply = menu.addAction(tr("Connect to potential..."));
+		connect(supply, &QAction::triggered, this, [this, end]() {
+			connectToPotential(end);
+		});
 		const auto connections = m_project->logicalModel().connectionsOf(end);
 		if (!connections.isEmpty()) {
 			QMenu *undo = menu.addMenu(tr("Disconnect"));
@@ -674,7 +745,31 @@ void ConnectionTableDockWidget::onContextMenu(const QPoint &pos)
 	if (!menu.isEmpty())
 		menu.addSeparator();
 
-	if (element) {
+	const int potential = m_project->logicalModel().indexOfPotential(end.device);
+	const bool logical = m_project->logicalModel().indexOf(end.device) >= 0;
+	if (potential >= 0) {
+		const QUuid uuid = end.device;
+		QAction *label = menu.addAction(QET::Icons::EditRename, tr("Rename potential..."));
+		connect(label, &QAction::triggered, this, [this, uuid]() {
+			bool ok = false;
+			const QString name = QInputDialog::getText(
+						this, tr("Rename potential"), tr("Name of the potential:"),
+						QLineEdit::Normal, ConnectionTable::deviceLabel(m_project, uuid), &ok);
+			if (ok)
+				ConnectionTable::renamePotential(m_project, uuid, name);
+		});
+		QAction *remove = menu.addAction(QET::Icons::EditDelete, tr("Delete potential"));
+		connect(remove, &QAction::triggered, this, [this, uuid]() {
+			ConnectionTable::removePotential(m_project, uuid);
+		});
+	} else if (element) {
+		if (logical && end.pin.isEmpty()) {
+			const QUuid device = end.device;
+			QAction *pins = menu.addAction(tr("Edit terminals..."));
+			connect(pins, &QAction::triggered, this, [this, device]() {
+				editPins(device);
+			});
+		}
 		QAction *show = menu.addAction(tr("Show on the folio"));
 		connect(show, &QAction::triggered, this, [this, element, terminal]() {
 			showOnFolio(element, terminal);
@@ -912,6 +1007,42 @@ void ConnectionTableDockWidget::editPins(const QUuid &device)
 		reload();
 		if (QTreeWidgetItem *row = itemOf(device))
 			row->setExpanded(true);
+	}
+}
+
+/**
+	@brief ConnectionTableDockWidget::connectToPotential
+	Ask which potential to connect @p end to: one of the project, a usual
+	one (+24V, 0V, L1...) or a new name
+*/
+void ConnectionTableDockWidget::connectToPotential(const LogicalModel::End &end)
+{
+	if (!m_project)
+		return;
+	QStringList names;
+	for (const auto &potential : m_project->logicalModel().potentials)
+		names << potential.name;
+	const QStringList usual{QStringLiteral("+24V"), QStringLiteral("0V"),
+							QStringLiteral("L1"), QStringLiteral("L2"),
+							QStringLiteral("L3"), QStringLiteral("N"),
+							QStringLiteral("PE")};
+	for (const QString &name : usual)
+		if (!names.contains(name, Qt::CaseInsensitive))
+			names << name;
+	bool ok = false;
+	const QString chosen = QInputDialog::getItem(
+				this, tr("Connect to potential"),
+				tr("Connect %1 to the potential (or type a new one):")
+					.arg(ConnectionTable::endText(m_project, end)),
+				names, 0, true, &ok);
+	if (!ok || chosen.trimmed().isEmpty())
+		return;
+	QString error;
+	if (!ConnectionTable::connectToPotential(m_project, end, chosen, &error)) {
+		if (!error.isEmpty())
+			tell(error);
+	} else {
+		reload();
 	}
 }
 

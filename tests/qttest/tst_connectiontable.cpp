@@ -326,6 +326,45 @@ class tst_connectiontable : public QObject
 			QCOMPARE(project.logicalModel().connections.size(), 1);
 		}
 
+		void terminalsOnAPotentialAreWired()
+		{
+			QETProject project;
+			Diagram *folio = project.addNewDiagram();
+			defineAll(&project);
+			Element *k1 = place(folio, QStringLiteral("coil"), QPointF(100, 100), QStringLiteral("K1"));
+			Element *k2 = place(folio, QStringLiteral("coil"), QPointF(300, 100), QStringLiteral("K2"));
+			QVERIFY(k1 && k2);
+			Terminal *first = pin(k1, QStringLiteral("A2"));
+			Terminal *second = pin(k2, QStringLiteral("A2"));
+
+			QString error;
+			QVERIFY2(ConnectionTable::connectToPotential(
+						 &project, ConnectionTable::endOf(&project, first),
+						 QStringLiteral("0V"), &error), qPrintable(error));
+			QCOMPARE(project.logicalModel().potentials.size(), 1);
+				//Alone on it: nothing to wire to yet
+			QVERIFY(first->conductors().isEmpty());
+
+			QVERIFY2(ConnectionTable::connectToPotential(
+						 &project, ConnectionTable::endOf(&project, second),
+						 QStringLiteral("0v"), &error), qPrintable(error));
+				//Same potential, same folio: wired, and still on it
+			QCOMPARE(project.logicalModel().potentials.size(), 1);
+			QVERIFY(first->isLinkedTo(second));
+			QCOMPARE(project.logicalModel().connections.size(), 2);
+			const LogicalModel::End potential{project.logicalModel().potentials.first().uuid, QString()};
+			QCOMPARE(ConnectionTable::endText(&project, potential), QStringLiteral("0V"));
+
+				//Once only
+			QVERIFY(!ConnectionTable::connectToPotential(
+						&project, ConnectionTable::endOf(&project, second),
+						QStringLiteral("0V"), &error));
+
+			project.undoStack()->undo();
+			QVERIFY(!first->isLinkedTo(second));
+			QCOMPARE(project.logicalModel().connections.size(), 1);
+		}
+
 		void theTableShowsTheComponentsToPlace()
 		{
 			QETProject project;
