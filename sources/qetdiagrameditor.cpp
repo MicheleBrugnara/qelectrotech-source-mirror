@@ -1612,6 +1612,20 @@ void QETDiagramEditor::setUpActions()
 	ShortcutManager::instance().registerAction(m_terminal_numbering, "diagrameditor.terminal_numbering", tr("Diagram editors"), QKeySequence());
 	connect(m_terminal_numbering, &QAction::triggered, this, &QETDiagramEditor::slot_terminalNumbering);
 
+	// Simple workspace: only the toolbars and panels drawing needs. Off
+	// by default; switching it off brings back what was shown before.
+	m_simple_workspace = new QAction(QET::Icons::ConfigureToolbars, tr("Simple workspace"), this);
+	m_simple_workspace->setObjectName(QStringLiteral("simple_workspace_action"));
+	m_simple_workspace->setCheckable(true);
+	m_simple_workspace->setChecked(
+		QSettings().value(QStringLiteral("diagrameditor/simple_workspace"), false).toBool());
+	m_simple_workspace->setStatusTip(
+		tr("Shows only the Tools, Diagram and Add toolbars, the elements "
+		   "panel and the properties panel; uncheck it to bring back the "
+		   "others as they were"));
+	ShortcutManager::instance().registerAction(m_simple_workspace, "diagrameditor.simple_workspace", tr("Diagram editors"), QKeySequence());
+	connect(m_simple_workspace, &QAction::triggered, this, &QETDiagramEditor::setSimpleWorkspace);
+
 	// Number the whole project: every element and wire from a
 	// ready-made style, with a preview, as one undo step
 	m_number_all = new QAction(QET::Icons::AutoNum, tr("Number the whole project..."), this);
@@ -2710,6 +2724,7 @@ void QETDiagramEditor::setUpMenu()
 	projects_view_mode -> setTearOffEnabled(true);
 	projects_view_mode -> addAction(m_windowed_view_mode);
 	projects_view_mode -> addAction(m_tabbed_view_mode);
+	menu_affichage -> addAction(m_simple_workspace);
 
 	menu_affichage -> addSeparator();
 	menu_affichage -> addAction(m_mode_selection);
@@ -6041,6 +6056,52 @@ void QETDiagramEditor::slot_numberAll() {
 
 	NumberAllDialog dialog(project, this);
 	dialog.exec();
+}
+
+/**
+ * @brief QETDiagramEditor::setSimpleWorkspace
+ * Show only the toolbars and panels drawing needs (@p simple), or bring
+ * back what was shown before. The window layout of before is kept in the
+ * settings, so it comes back even after a restart.
+ */
+void QETDiagramEditor::setSimpleWorkspace(bool simple)
+{
+	QSettings settings;
+	const QString full_key = QStringLiteral("diagrameditor/full_workspace_state");
+	if (simple)
+	{
+		settings.setValue(full_key, saveState());
+		const QList<QToolBar *> kept_bars {main_tool_bar, diagram_tool_bar,
+										   m_add_item_tool_bar};
+		const auto bars = findChildren<QToolBar *>(QString(), Qt::FindDirectChildrenOnly);
+		for (QToolBar *bar : bars) {
+			bar->setVisible(kept_bars.contains(bar));
+		}
+		const QList<QDockWidget *> kept_docks {qdw_pa, m_selection_properties_editor};
+		const auto docks = findChildren<QDockWidget *>(QString(), Qt::FindDirectChildrenOnly);
+		for (QDockWidget *dock : docks) {
+			dock->setVisible(kept_docks.contains(dock));
+		}
+	}
+	else
+	{
+		const QByteArray full = settings.value(full_key).toByteArray();
+		if (full.isEmpty() || !restoreState(full)) {
+				//Nothing kept: the toolbars and panels a first start shows
+			for (QToolBar *bar : {main_tool_bar, view_tool_bar, diagram_tool_bar,
+								  m_add_item_tool_bar, m_connections_tool_bar}) {
+				if (bar) bar->show();
+			}
+			qdw_pa->show();
+			qdw_undo->show();
+			m_selection_properties_editor->show();
+		}
+		settings.remove(full_key);
+	}
+	settings.setValue(QStringLiteral("diagrameditor/simple_workspace"), simple);
+	if (m_simple_workspace) {
+		m_simple_workspace->setChecked(simple);
+	}
 }
 
 /**

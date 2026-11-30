@@ -568,6 +568,8 @@ qet_add_app_test(tst_folioautonumcopy tst_folioautonumcopy.cpp)
 # Number the whole project: each prefix counts from 1, one undo step,
 # numbering again follows the new order, a frozen label is kept.
 qet_add_app_test(tst_numberall tst_numberall.cpp)
+# View > Simple workspace: fewer toolbars and panels, and back as before.
+qet_add_app_test(tst_simpleworkspace tst_simpleworkspace.cpp)
 # A folio's group and sub-group: named, or its plant and location; title
 # block variables, kept by .qet and .qetdb, absent from older files.
 qet_add_app_test(tst_foliogroup tst_foliogroup.cpp)
