@@ -1,0 +1,4 @@
+# Paths (relative to elements/) deleted from the packaged collection.
+# One per line. Lines starting with # are ignored.
+# Duplicate of 6es7214-1bg40-0xb0__p1.elmt under the wrong part number.
+10_electric/20_manufacturers_articles/siemens/01_PLC_controllers/6es7-1200/6es7214-1ag40-0xb0__p1.elmt
