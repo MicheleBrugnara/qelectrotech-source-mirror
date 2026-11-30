@@ -93,6 +93,31 @@ class tst_symbolindex : public QObject
 			QVERIFY(SymbolIndex::search(entries, QStringLiteral("  ")).isEmpty());
 		}
 
+		void theSymbolsWithTerminalsComeFirst()
+		{
+			QTemporaryDir dir;
+			const QString front = dir.path() + QStringLiteral("/front.elmt");
+			const QString wiring = dir.path() + QStringLiteral("/wiring.elmt");
+			for (const auto &file : {front, wiring}) {
+				QFile f(file);
+				QVERIFY(f.open(QIODevice::WriteOnly));
+				const bool wired = file == wiring;
+				f.write(QStringLiteral(
+					"<definition type=\"element\"><names><name lang=\"en\">CPU 1212C %1</name>"
+					"</names><description>%2</description></definition>")
+						.arg(wired ? QStringLiteral("wiring") : QStringLiteral("front"),
+							 wired ? QStringLiteral("<terminal x=\"0\" y=\"0\"/><terminal x=\"10\" y=\"0\"/>")
+								   : QStringLiteral("<terminal x=\"0\" y=\"0\"/>")).toUtf8());
+			}
+			const auto entries = SymbolIndex::scan({{QStringLiteral("common://"), dir.path()}},
+												   QStringLiteral("en"));
+			const auto found = SymbolIndex::search(entries, QStringLiteral("1212c"));
+			QCOMPARE(names(found), (QStringList{QStringLiteral("CPU 1212C wiring"),
+												QStringLiteral("CPU 1212C front")}));
+			QCOMPARE(found.at(0).terminals, 2);
+			QVERIFY(!found.at(1).isWirable());
+		}
+
 		void theNameMatchesComeFirst()
 		{
 			const QList<SymbolIndex::Entry> entries {

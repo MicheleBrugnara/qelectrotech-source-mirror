@@ -69,7 +69,7 @@ SymbolSearchDialog::SymbolSearchDialog(QWidget *parent) :
 
 	m_results = new QTreeWidget(this);
 	m_results->setObjectName(QStringLiteral("m_results"));
-	m_results->setHeaderLabels({tr("Symbol"), tr("Folder")});
+	m_results->setHeaderLabels({tr("Symbol"), tr("Folder"), tr("Terminals")});
 	m_results->setRootIsDecorated(false);
 	m_results->setUniformRowHeights(true);
 	m_results->setAlternatingRowColors(true);
@@ -133,6 +133,15 @@ void SymbolSearchDialog::search()
 		auto *item = new QTreeWidgetItem(m_results, {entry.name, entry.folder});
 		item->setData(0, PathRole, entry.path);
 		item->setToolTip(0, entry.path);
+		if (entry.terminals >= 0)
+			item->setText(2, QString::number(entry.terminals));
+		if (!entry.isWirable()) {
+			const QColor faded = palette().color(QPalette::Disabled, QPalette::Text);
+			for (int column = 0; column < 3; ++column)
+				item->setForeground(column, faded);
+			item->setToolTip(2, tr("Few terminals: a drawing of the device, "
+								   "not a symbol to connect."));
+		}
 	}
 	m_count->setText(found.isEmpty() ? tr("No symbol found.")
 									 : tr("%n symbol(s) found.", nullptr, found.size()));

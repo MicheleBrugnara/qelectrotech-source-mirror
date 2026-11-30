@@ -37,6 +37,9 @@ namespace SymbolIndex
 		QString name;    ///< its name in the language asked for
 		QString folder;  ///< its folder, relative to the collection
 		QString key;     ///< what a search is matched against, simplified
+		int terminals = -1;  ///< how many terminals it has, -1 unknown
+			/// Has terminals to connect: not a front view of one or none
+		bool isWirable() const {return terminals < 0 || terminals >= 2;}
 	};
 
 	struct Root

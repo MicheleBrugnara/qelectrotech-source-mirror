@@ -394,7 +394,17 @@ void ConnectionTableDockWidget::reload()
 			if (isCurrent(pin_row))
 				current = pin_item;
 		}
-		device_item->setExpanded(expanded.contains(device.uuid));
+		if (pins.isEmpty()) {
+				//A drawing of the device rather than a symbol to connect
+			auto *hint = new QTreeWidgetItem(device_item);
+			hint->setText(NameColumn, tr("No terminal: right-click the component, "
+										 "Edit terminals..., or choose another symbol"));
+			hint->setForeground(NameColumn, faded);
+			hint->setFirstColumnSpanned(true);
+			device_item->setExpanded(true);
+		} else {
+			device_item->setExpanded(expanded.contains(device.uuid));
+		}
 	}
 
 	for (Element *element : std::as_const(elements)) {

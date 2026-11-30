@@ -24,6 +24,8 @@
 #include <QFileInfo>
 #include <QRegularExpression>
 
+#include <algorithm>
+
 namespace SymbolIndex
 {
 	/**
@@ -81,14 +83,16 @@ namespace SymbolIndex
 				QFile f(file);
 				if (!f.open(QIODevice::ReadOnly))
 					continue;
-					//The names are at the start of a definition
-				const QByteArray head = f.read(16384);
+					//The names are at the start of a definition, the
+					//terminals anywhere
+				const QByteArray head = f.readAll();
 				Entry entry;
 				entry.path = root.protocol + relative;
 				entry.folder = QFileInfo(relative).path();
 				entry.name = nameIn(head, lang);
 				if (entry.name.isEmpty())
 					entry.name = QFileInfo(relative).completeBaseName();
+				entry.terminals = int(head.count("<terminal "));
 				entry.key = simplified(entry.name + relative)
 						+ QLatin1Char(' ') + entry.name.toLower()
 						+ QLatin1Char(' ') + relative.toLower();
@@ -134,6 +138,13 @@ namespace SymbolIndex
 			if (in_name.size() >= limit)
 				break;
 		}
+			//The ones with terminals to connect before the drawings
+		auto wirableFirst = [](QList<Entry> &list) {
+			std::stable_partition(list.begin(), list.end(),
+								  [](const Entry &e) {return e.isWirable();});
+		};
+		wirableFirst(in_name);
+		wirableFirst(elsewhere);
 		in_name += elsewhere;
 		if (in_name.size() > limit)
 			in_name.resize(limit);

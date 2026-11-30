@@ -38293,6 +38293,10 @@ si possono utilizzare le seguenti variabili:
             <numerusform>%n morsetti</numerusform>
         </translation>
     </message>
+    <message>
+        <source>No terminal: right-click the component, Edit terminals..., or choose another symbol</source>
+        <translation type="unfinished">Nessun morsetto: clic destro sul componente, Modifica morsetti..., oppure scegli un altro simbolo</translation>
+    </message>
 </context>
 <context>
     <name>SymbolSearchDialog</name>
@@ -38326,6 +38330,14 @@ si possono utilizzare le seguenti variabili:
             <numerusform>%n simbolo trovato.</numerusform>
             <numerusform>%n simboli trovati.</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Terminals</source>
+        <translation type="unfinished">Morsetti</translation>
+    </message>
+    <message>
+        <source>Few terminals: a drawing of the device, not a symbol to connect.</source>
+        <translation type="unfinished">Pochi morsetti: è un disegno del dispositivo, non un simbolo da collegare.</translation>
     </message>
 </context>
 </TS>
