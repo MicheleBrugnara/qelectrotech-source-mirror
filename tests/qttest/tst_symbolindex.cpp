@@ -144,6 +144,27 @@ class tst_symbolindex : public QObject
 			QCOMPARE(SymbolIndex::search(entries, QStringLiteral("ausiliari")).size(), 1);
 		}
 
+		void aFolioReferenceComesAfterTheContact()
+		{
+			QTemporaryDir dir;
+			for (const QString &type : {QStringLiteral("previous_report"), QStringLiteral("slave")}) {
+				QFile f(dir.path() + QLatin1Char('/') + type + QStringLiteral(".elmt"));
+				QVERIFY(f.open(QIODevice::WriteOnly));
+				f.write(QStringLiteral(
+					"<definition type=\"element\" link_type=\"%1\"><names>"
+					"<name lang=\"it\">Contatto NC</name></names><description>"
+					"<terminal x=\"0\" y=\"0\"/><terminal x=\"0\" y=\"10\"/>"
+					"</description></definition>").arg(type).toUtf8());
+			}
+			const auto entries = SymbolIndex::scan({{QStringLiteral("common://"), dir.path()}},
+												   QStringLiteral("it"));
+			const auto found = SymbolIndex::search(entries, QStringLiteral("contatto nc"));
+			QCOMPARE(found.size(), 2);
+			QCOMPARE(found.at(0).link_type, QStringLiteral("slave"));
+			QVERIFY(found.at(1).isReport());
+			QVERIFY(!found.at(1).isWirable());
+		}
+
 		void theNameMatchesComeFirst()
 		{
 			const QList<SymbolIndex::Entry> entries {

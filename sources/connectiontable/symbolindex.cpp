@@ -143,6 +143,10 @@ namespace SymbolIndex
 				if (entry.name.isEmpty())
 					entry.name = QFileInfo(relative).completeBaseName();
 				entry.terminals = int(head.count("<terminal "));
+				static const QRegularExpression link_rx(
+							QStringLiteral("link_type=\"([^\"]*)\""));
+				entry.link_type = link_rx.match(QString::fromUtf8(head.left(512)))
+						.captured(1);
 				QStringList folder_words;
 				if (entry.folder != QLatin1String(".")) {
 					const QStringList parts = entry.folder.split(QLatin1Char('/'));

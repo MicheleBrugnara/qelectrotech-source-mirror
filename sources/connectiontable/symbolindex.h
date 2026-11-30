@@ -42,8 +42,16 @@ namespace SymbolIndex
 			/// Its folders by their names in the language asked for,
 			/// as the collection panel shows them
 		QStringList folder_names;
-			/// Has terminals to connect: not a front view of one or none
-		bool isWirable() const {return terminals < 0 || terminals >= 2;}
+			/// Its kind of link: "simple", "master", "slave",
+			/// "previous_report"...
+		QString link_type;
+			/// A folio reference, an arrow to another folio: not a
+			/// component
+		bool isReport() const {return link_type.endsWith(QLatin1String("_report"));}
+			/// Has terminals to connect: not a front view of one or none,
+			/// nor a folio reference
+		bool isWirable() const
+		{return !isReport() && (terminals < 0 || terminals >= 2);}
 	};
 
 	struct Root

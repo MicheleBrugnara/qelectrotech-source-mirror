@@ -38507,6 +38507,10 @@ si possono utilizzare le seguenti variabili:
         <translation type="unfinished">Pochi morsetti: è un disegno del dispositivo, non un simbolo da collegare.</translation>
     </message>
     <message>
+        <source>A folio reference, an arrow to another folio: not a component.</source>
+        <translation type="unfinished">Un rimando di pagina, una freccia verso un&apos;altra pagina: non è un componente.</translation>
+    </message>
+    <message>
         <source>Ctrl or Shift and click to choose several.</source>
         <translation type="unfinished">Ctrl o Maiusc e clic per sceglierne più di uno.</translation>
     </message>

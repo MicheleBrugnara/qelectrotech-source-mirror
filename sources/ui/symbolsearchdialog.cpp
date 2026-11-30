@@ -179,8 +179,11 @@ void SymbolSearchDialog::search()
 			const QColor faded = palette().color(QPalette::Disabled, QPalette::Text);
 			for (int column = 0; column < 3; ++column)
 				item->setForeground(column, faded);
-			item->setToolTip(2, tr("Few terminals: a drawing of the device, "
-								   "not a symbol to connect."));
+			item->setToolTip(2, entry.isReport()
+							 ? tr("A folio reference, an arrow to another folio: "
+								  "not a component.")
+							 : tr("Few terminals: a drawing of the device, "
+								  "not a symbol to connect."));
 		}
 		return item;
 	};
