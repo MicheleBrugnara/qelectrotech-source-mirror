@@ -65,8 +65,17 @@ L'XPS-AC si collega in modo diverso dai Pizzato CS AR:
   Non ha lo start monitorato.
 - **Uscite:** 3 NA di sicurezza (13-14, 23-24, 33-34). Y43-Y44 è un'uscita
   statica di sola segnalazione, non di sicurezza.
-- **Livello:** fino a PL e, categoria 3, SIL CL 3. Per la categoria 4 serve
-  un modulo dichiarato per la categoria 4, per esempio un CS AR.
+- **Livello:** secondo la scheda Schneider può raggiungere PL e, categoria 4
+  e SIL CL 3. Lo start è di tipo non monitorato.
+- **Fuori produzione:** Schneider ha ritirato l'XPSAC5121 il 30 giugno 2026
+  e indica l'XPSBAC14AP come sostituto. Per i quadri nuovi conviene
+  disegnare già quello.
 
-Fonte per l'XPS-AC: un riassunto di terze parti del foglio istruzioni, non
-il documento Schneider originale. Controlla il foglio dell'articolo esatto.
+Il simbolo XPS-AC di libreria aveva un morsetto "S22" che non esiste: è
+stato tolto.
+
+Fonti per l'XPS-AC: livello di sicurezza, uscite e ritiro dalla scheda
+prodotto Schneider. Lo schema di collegamento (fungo su A1/A2, Y1-Y2) viene
+da un riassunto di terze parti del foglio istruzioni, perché la scheda
+Schneider rimanda al foglio istruzioni senza riportarlo. Controllalo sul
+foglio dell'articolo esatto.

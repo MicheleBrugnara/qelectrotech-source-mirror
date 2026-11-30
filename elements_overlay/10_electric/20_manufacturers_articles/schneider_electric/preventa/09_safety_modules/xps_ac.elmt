@@ -130,9 +130,6 @@ License: see http://qelectrotech.org/wiki/doc/elements_license</informations>
         <polygon x1="190" y1="36" x2="190" y2="26" x3="185" y3="6" closed="false" antialias="true" style="line-style:normal;line-weight:normal;filling:none;color:black"/>
         <polygon x1="150" y1="70" x2="150" y2="55" x3="145" y3="35" closed="false" antialias="true" style="line-style:normal;line-weight:normal;filling:none;color:black"/>
         <polygon x1="190" y1="70" x2="190" y2="55" x3="185" y3="35" closed="false" antialias="true" style="line-style:normal;line-weight:normal;filling:none;color:black"/>
-        <text text="S22" x="102" y="82.33" rotation="0" font="Liberation Sans,7,-1,5,50,0,0,0,0,0,Regular" color="#000000"/>
-        <line x1="120" y1="70" x2="120" y2="89" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
-        <line x1="100" y1="70" x2="100" y2="89" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
         <line x1="-40" y1="-30" x2="-40" y2="-11" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
         <line x1="-40" y1="70" x2="-40" y2="90" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
         <text text="Logic" x="64" y="23" rotation="0" font="Liberation Sans,6,-1,5,50,0,0,0,0,0,Regular" color="#000000"/>
@@ -154,7 +151,6 @@ License: see http://qelectrotech.org/wiki/doc/elements_license</informations>
         <terminal uuid="{bdd106e4-2cd7-4cca-94af-4f3ed24d3488}" name="14" x="150" y="90" orientation="s" type="Generic"/>
         <terminal uuid="{da656fc0-53a2-4458-91a5-01790a413f19}" name="A1" x="-50" y="-30" orientation="n" type="Generic"/>
         <terminal uuid="{3e6b84c2-e5dd-4622-8e92-d0f2e46b3323}" name="A2" x="-50" y="90" orientation="s" type="Generic"/>
-        <terminal uuid="{254b8e07-376b-4202-b7d7-511e6ebc40de}" name="S22" x="110" y="90" orientation="s" type="Generic"/>
         <terminal uuid="{267f35a3-3fa3-48a9-9a3a-177325810a5d}" name="24" x="190" y="90" orientation="s" type="Generic"/>
         <terminal uuid="{3d1002e4-2d12-4044-a517-f0627cbd734a}" name="23" x="190" y="-30" orientation="n" type="Generic"/>
         <terminal uuid="{f5cf8502-7c5e-4e9f-8fed-0c77eaa1f4ab}" name="33" x="230" y="-30" orientation="n" type="Generic"/>
