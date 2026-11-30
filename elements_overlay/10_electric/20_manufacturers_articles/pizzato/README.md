@@ -49,3 +49,24 @@ fotoelettriche) sui morsetti S12 e S52.
   categoria scende.
 - Retroazione dei contattori dimenticata.
 - Segnale di sicurezza preso dal contatto ausiliario NC.
+
+## Schneider Preventa XPS-AC (e simili)
+
+I simboli Schneider erano già in libreria (Schneider Electric, Preventa,
+moduli di sicurezza). XPS-AC, XPS-AF e XPS-BC ora hanno i morsetti nominati.
+
+L'XPS-AC si collega in modo diverso dai Pizzato CS AR:
+
+- **Fungo sull'alimentazione:** non ci sono ingressi S11/S12. I contatti NC
+  dell'arresto di emergenza stanno in serie all'alimentazione su A1/A2.
+  Schneider raccomanda lo schema con due contatti NC.
+- **Start e retroazione:** tra Y1 e Y2, pulsante di start in serie ai
+  contatti NC dei contattori esterni. Start automatico: ponte Y1-Y2.
+  Non ha lo start monitorato.
+- **Uscite:** 3 NA di sicurezza (13-14, 23-24, 33-34). Y43-Y44 è un'uscita
+  statica di sola segnalazione, non di sicurezza.
+- **Livello:** fino a PL e, categoria 3, SIL CL 3. Per la categoria 4 serve
+  un modulo con ingressi a due canali (XPS-AF, oppure un CS AR).
+
+Fonte per l'XPS-AC: un riassunto di terze parti del foglio istruzioni, non
+il documento Schneider originale. Controlla il foglio dell'articolo esatto.
