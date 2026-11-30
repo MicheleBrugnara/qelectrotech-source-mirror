@@ -1,6 +1,7 @@
 name: Windows Build
 
 on:
+  workflow_call:
   schedule:
     - cron: '0 2 1 * *' #
   workflow_dispatch:       # Manual trigger available at any time
