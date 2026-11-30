@@ -1152,6 +1152,18 @@ set_tests_properties(tst_commandsearch PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=o
 target_include_directories(tst_commandsearch PRIVATE ${QET_DIR}/sources)
 target_link_libraries(tst_commandsearch PRIVATE Qt::Test Qt::Widgets)
 
+# SettingsSearch: matching the texts of a settings page, tabs included,
+# and bringing a setting found in view.
+add_executable(
+  tst_settingssearch
+  tst_settingssearch.cpp
+  ${QET_DIR}/sources/settingssearch.cpp
+  ${QET_DIR}/sources/settingssearch.h)
+add_test(NAME tst_settingssearch COMMAND tst_settingssearch)
+set_tests_properties(tst_settingssearch PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+target_include_directories(tst_settingssearch PRIVATE ${QET_DIR}/sources)
+target_link_libraries(tst_settingssearch PRIVATE Qt::Test Qt::Widgets)
+
 # ShortcutsConfigPage: icon and menu columns, category filter, finding a
 # command by pressing its key, and the copied list.
 add_executable(
