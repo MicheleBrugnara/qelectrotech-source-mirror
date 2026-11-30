@@ -287,7 +287,17 @@ void ConnectionTableDockWidget::reload()
 
 		const QHash<Terminal *, QString> pins = namesOf(element);
 		const QList<Terminal *> guesses = guessed.value(element);
-		for (Terminal *terminal : element->terminals()) {
+			//By name, as I0.0, I0.1... I1.0; the unnamed ones last
+		QList<Terminal *> terminals = element->terminals();
+		std::stable_sort(terminals.begin(), terminals.end(),
+						 [&collator, &pins](Terminal *a, Terminal *b) {
+			const QString name_a = pins.value(a);
+			const QString name_b = pins.value(b);
+			if (name_a.isEmpty() != name_b.isEmpty())
+				return name_b.isEmpty();
+			return collator.compare(name_a, name_b) < 0;
+		});
+		for (Terminal *terminal : std::as_const(terminals)) {
 			auto *pin_item = new QTreeWidgetItem(element_item);
 			const QString name = pins.value(terminal);
 			if (name.isEmpty()) {

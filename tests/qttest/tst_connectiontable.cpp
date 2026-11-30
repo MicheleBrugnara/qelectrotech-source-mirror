@@ -84,6 +84,16 @@ class tst_connectiontable : public QObject
 		return ElementsLocation(QStringLiteral("embed://import/%1.elmt").arg(file), project);
 	}
 
+		//The terminal of @p element named @p name: the order of
+		//Element::terminals() is not the order of the definition
+	static Terminal *pin(Element *element, const QString &name)
+	{
+		const auto names = ConnectionTable::pinNames(element);
+		for (auto it = names.constBegin(); it != names.constEnd(); ++it)
+			if (it.value() == name) return it.key();
+		return nullptr;
+	}
+
 	static Element *place(Diagram *diagram, const QString &file, const QPointF &pos,
 						  const QString &label)
 	{
@@ -111,13 +121,16 @@ class tst_connectiontable : public QObject
 
 			QList<Terminal *> guessed;
 			const auto names = ConnectionTable::pinNames(plc, &guessed);
-			const QList<Terminal *> pins = plc->terminals();
-			QCOMPARE(pins.size(), 3);
-			QCOMPARE(names.value(pins.at(0)), QStringLiteral("I0.0"));
-			QCOMPARE(names.value(pins.at(1)), QStringLiteral("I0.1"));
-			QCOMPARE(names.value(pins.at(2)), QStringLiteral("Q0.0"));
+			QCOMPARE(names.size(), 3);
+			QStringList found = names.values();
+			found.sort();
+			QCOMPARE(found, (QStringList{QStringLiteral("I0.0"), QStringLiteral("I0.1"),
+										 QStringLiteral("Q0.0")}));
+				//The inputs are told apart by where their text is
+			QVERIFY(pin(plc, QStringLiteral("I0.0"))->dockConductor().x()
+					< pin(plc, QStringLiteral("I0.1"))->dockConductor().x());
 			QCOMPARE(guessed.size(), 2);
-			QVERIFY(!guessed.contains(pins.at(2)));
+			QVERIFY(!guessed.contains(pin(plc, QStringLiteral("Q0.0"))));
 		}
 
 		void aSymbolIsPlacedInLineAndWired()
@@ -127,14 +140,15 @@ class tst_connectiontable : public QObject
 			defineAll(&project);
 			Element *plc = place(folio, QStringLiteral("plc"), QPointF(200, 100), QStringLiteral("PLC1"));
 			QVERIFY(plc);
-			Terminal *input = plc->terminals().at(0);
+			Terminal *input = pin(plc, QStringLiteral("I0.0"));
+			QVERIFY(input);
 
 			QString error;
 			Element *coil = ConnectionTable::placeFrom(
 						input, location(&project, QStringLiteral("coil")), &error);
 			QVERIFY2(coil, qPrintable(error));
 			QCOMPARE(coil->diagram(), folio);
-			Terminal *a1 = coil->terminals().at(0);
+			Terminal *a1 = pin(coil, QStringLiteral("A1"));
 				//Below the input, facing it, wired straight
 			QCOMPARE(ConnectionTable::wiredTo(input), QList<Terminal *>{a1});
 			QCOMPARE(a1->dockConductor().x(), input->dockConductor().x());
@@ -154,7 +168,8 @@ class tst_connectiontable : public QObject
 			defineAll(&project);
 			Element *plc = place(folio, QStringLiteral("plc"), QPointF(200, 100), QStringLiteral("PLC1"));
 			QVERIFY(plc);
-			Terminal *output = plc->terminals().at(2);
+			Terminal *output = pin(plc, QStringLiteral("Q0.0"));
+			QVERIFY(output);
 
 			QString error;
 			Element *coil = ConnectionTable::placeFrom(
@@ -175,8 +190,8 @@ class tst_connectiontable : public QObject
 			Element *k1 = place(folio, QStringLiteral("coil"), QPointF(100, 100), QStringLiteral("K1"));
 			Element *k2 = place(folio, QStringLiteral("coil"), QPointF(300, 100), QStringLiteral("K2"));
 			QVERIFY(k1 && k2);
-			Terminal *a2 = k1->terminals().at(1);
-			Terminal *a1 = k2->terminals().at(0);
+			Terminal *a2 = pin(k1, QStringLiteral("A2"));
+			Terminal *a1 = pin(k2, QStringLiteral("A1"));
 
 			QString error;
 			QVERIFY2(ConnectionTable::connect(a2, a1, &error), qPrintable(error));
@@ -208,7 +223,7 @@ class tst_connectiontable : public QObject
 				//New symbol connected here, from the row of I0.0
 			Element *coil = table.newSymbolAt(row->child(0), location(&project, QStringLiteral("coil")));
 			QVERIFY(coil);
-			QTreeWidgetItem *input = table.itemOf(plc->terminals().at(0));
+			QTreeWidgetItem *input = table.itemOf(pin(plc, QStringLiteral("I0.0")));
 			QVERIFY(input);
 			QVERIFY(input->text(ConnectionTableDockWidget::ConnectedColumn).endsWith(QStringLiteral(":A1")));
 			QTreeWidgetItem *coil_row = table.itemOf(coil);
