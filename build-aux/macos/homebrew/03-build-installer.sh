@@ -378,6 +378,9 @@ if [ -z "$(ls -A "${QET_ELMT_DIR}" 2>/dev/null)" ]; then
 fi
 cp -R "${QET_ELMT_DIR}" "$BUNDLE/Contents/Resources/elements" \
     || { echo "ERROR: cannot copy the elements collection"; exit 1; }
+sh "${current_dir}/tools/apply_elements_overlay.sh" "${current_dir}" \
+    "$BUNDLE/Contents/Resources/elements" \
+    || { echo "ERROR: cannot apply the elements overlay"; exit 1; }
 if [ -d "${QET_TBT_DIR}" ]; then
     cp -R "${QET_TBT_DIR}" "$BUNDLE/Contents/Resources/titleblocks" \
         || { echo "ERROR: cannot copy the titleblocks"; exit 1; }
