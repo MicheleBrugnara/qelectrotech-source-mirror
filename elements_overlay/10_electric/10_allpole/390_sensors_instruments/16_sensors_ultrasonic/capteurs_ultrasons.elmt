@@ -1,0 +1,63 @@
+<definition version="0.90" type="element" link_type="simple" width="50" height="60" hotspot_x="18" hotspot_y="30">
+    <uuid uuid="{75be624f-24ac-577b-6d62-86886f2ce307}" />
+    <names>
+        <name lang="ar">حسّاس فوق صوتي ثلاث أطراف</name>
+        <name lang="ca">Sensor d'ultrasons 3 terminals</name>
+        <name lang="cs">Ultrazvukový snímač 3 vodiče</name>
+        <name lang="da">Ultrasonisk sensor 3 klemmer</name>
+        <name lang="de">Ultraschallsensor 3-Leiter</name>
+        <name lang="el">Αισθητήρας υπερήχων με 3 ακροδέκτες</name>
+        <name lang="en">Ultrasonic  sensor 3 terminals</name>
+        <name lang="lv">Ultraskaņas sensors ar 3 spailēm</name>
+        <name lang="es">Sensor ultrasónico 3 terminales</name>
+        <name lang="fi">Ultraäänianturi 3 napaa</name>
+        <name lang="fr">Capteur ultrasons 3 bornes</name>
+        <name lang="hr">Ultrazvučni senzor 3 priključka</name>
+        <name lang="hu">Ultrahangos érzékelő 3 csatlakozó</name>
+        <name lang="it">Sensore a ultrasuoni (ultrasonico), 3 fili, simbolo semplice</name>
+        <name lang="ja">超音波センサ 3 端子</name>
+        <name lang="ko">초음파 센서 3 터미널</name>
+        <name lang="mn">Хэт авианы мэдрэгч 3 терминал</name>
+        <name lang="nb">Ultralydsensor 3 terminaler</name>
+        <name lang="nl">ultrasoon sensor 3</name>
+        <name lang="nl_BE">Ultrasone sensor 3 draden</name>
+        <name lang="pl">Czujnik ultradźwiękowy trójprzewodowy</name>
+        <name lang="pt">Sensor ultrassónico 3 terminais</name>
+        <name lang="pt_BR">Sensor ultrassônico 3 bornes</name>
+        <name lang="ro">Senzor ultrasonic 3 borne</name>
+        <name lang="ru">Ультразвуковой датчик 3 клеммы</name>
+        <name lang="sk">Ultrazvukový snímač 3 svorky</name>
+        <name lang="sl">Ultrazvočni senzor 3 sponke</name>
+        <name lang="sr">Ултразвучни сензор 3 прикључка</name>
+        <name lang="sv">Ultraljudsgivare 3 anslutningar</name>
+        <name lang="tr">Ultrasonik sensör 3 terminal</name>
+        <name lang="uk">Ультразвуковий датчик 3 клем</name>
+        <name lang="zh">超声波传感器</name>
+    </names>
+    <informations>Author: The QElectroTech team
+License: see http://qelectrotech.org/wiki/doc/elements_license</informations>
+    <description>
+        <line x1="-9" y1="-6" x2="-9" y2="-8" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false" />
+        <rect x="-10" y="-4" width="2" height="4" rx="0" ry="0" style="line-style:normal;line-weight:normal;filling:black;color:black" antialias="false" />
+        <line x1="-10" y1="-6" x2="-8" y2="-6" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false" />
+        <line x1="-9" y1="4" x2="-9" y2="2" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false" />
+        <line x1="-10.05" y1="1.95" x2="-8.05" y2="1.95" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false" />
+        <text text="BU" x="1" y="19" rotation="0" font="Liberation Sans,4,-1,5,50,0,0,0,0,0,Regular" color="#000000" />
+        <text text="BK" x="14" y="5" rotation="0" font="Liberation Sans,4,-1,5,50,0,0,0,0,0,Regular" color="#000000" />
+        <text text="BN" x="1" y="-15" rotation="0" font="Liberation Sans,4,-1,5,50,0,0,0,0,0,Regular" color="#000000" />
+        <line x1="12" y1="0" x2="20" y2="0" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false" />
+        <line x1="0" y1="20" x2="0" y2="13" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false" />
+        <line x1="0" y1="-20" x2="0" y2="-12" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false" />
+        <rect x="-12" y="-12" width="24" height="24" rx="0" ry="0" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false" />
+        <polygon x1="-6" y1="-2" x2="0" y2="-8" x3="6" y3="-2" x4="0" y4="4" antialias="true" style="line-style:normal;line-weight:normal;filling:none;color:black" />
+        <line x1="1" y1="-6" x2="1" y2="2" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false" />
+        <line x1="-1" y1="-6" x2="-1" y2="2" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false" />
+        <dynamic_text x="10" y="-3.5" z="16" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="false" text_from="ElementInfo" uuid="{1bc8a1a3-0717-4c89-aa70-d0e81c6e07ef}" font="Liberation Sans,9,-1,5,50,0,0,0,0,0,Regular">
+            <text />
+            <info_name>label</info_name>
+        </dynamic_text>
+        <terminal uuid="{49ed0bdd-8fd1-477b-8c49-323162b250db}" name="4" x="20" y="0" orientation="e" type="Generic" />
+        <terminal uuid="{b277dc49-8fed-4206-bac2-73a0949bf723}" name="1" x="0" y="-20" orientation="n" type="Generic" />
+        <terminal uuid="{794592a9-f9c1-45f8-ba47-07418fbb473d}" name="3" x="0" y="20" orientation="s" type="Generic" />
+    </description>
+</definition>
