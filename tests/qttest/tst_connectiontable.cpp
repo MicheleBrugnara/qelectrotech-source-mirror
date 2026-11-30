@@ -264,6 +264,14 @@ class tst_connectiontable : public QObject
 						 &project, project.logicalModel().connectionsOf(input).first().other(input)),
 					 QStringLiteral("-K1:A1"));
 
+				//Terminals given by hand: the connection of one taken away goes
+			QVERIFY(ConnectionTable::setDevicePins(
+						&project, plc, LogicalModel::expandPins(QStringLiteral("I0.1-I0.3"))));
+			QCOMPARE(project.logicalModel().devices.first().pins.size(), 3);
+			QVERIFY(project.logicalModel().connections.isEmpty());
+			project.undoStack()->undo();
+			QCOMPARE(project.logicalModel().connections.size(), 1);
+
 				//Connected once only
 			QVERIFY(!ConnectionTable::connectEnds(
 						&project, {coil, QStringLiteral("A1")}, input, &error));

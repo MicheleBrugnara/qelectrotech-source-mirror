@@ -542,6 +542,31 @@ namespace ConnectionTable
 	}
 
 	/**
+		Give the component @p device the terminals @p pins, e.g. the I/O
+		of a PLC whose symbol has none; the connections of the terminals
+		taken away go with them
+	*/
+	bool setDevicePins(QETProject *project, const QUuid &device, const QStringList &pins)
+	{
+		if (!project || project->isReadOnly())
+			return false;
+		LogicalModel after = project->logicalModel();
+		const int index = after.indexOf(device);
+		if (index < 0 || after.devices.at(index).pins == pins)
+			return false;
+		after.devices[index].pins = pins;
+		for (int i = after.connections.size() - 1; i >= 0; --i) {
+			const LogicalModel::Connection &c = after.connections.at(i);
+			if ((c.from.device == device && !pins.contains(c.from.pin))
+				|| (c.to.device == device && !pins.contains(c.to.pin)))
+				after.connections.removeAt(i);
+		}
+		push(project, after, QObject::tr("Change the terminals of %1")
+			 .arg(after.devices.at(index).label));
+		return true;
+	}
+
+	/**
 		@brief beginPlacing
 		@return the placing of the component @p device on @p diagram, for
 		Diagram::setEventInterface(): its symbol follows the mouse and is

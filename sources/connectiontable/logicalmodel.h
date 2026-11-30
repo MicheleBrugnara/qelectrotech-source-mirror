@@ -107,6 +107,10 @@ class LogicalModel
 			/// @p label numbered: "-K" gives "-K1", or "-K2" when -K1 is in
 			/// @p used; "-K5" stays as it is unless it is used
 		static QString nextLabel(const QString &label, const QStringList &used);
+			/// The terminals written in @p text, one per line or comma,
+			/// ranges expanded: "I0.0-I1.5" gives I0.0..I0.7, I1.0..I1.5;
+			/// "X1:1-4" gives X1:1..X1:4. Each once, in order.
+		static QStringList expandPins(const QString &text);
 };
 
 #endif // LOGICALMODEL_H

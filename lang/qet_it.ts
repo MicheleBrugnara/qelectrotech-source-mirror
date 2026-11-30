@@ -29176,6 +29176,10 @@ Come vuoi posizionarle?</translation>
         <source>Rename the component %1</source>
         <translation type="unfinished">Rinomina il componente %1</translation>
     </message>
+    <message>
+        <source>Change the terminals of %1</source>
+        <translation type="unfinished">Modifica i morsetti di %1</translation>
+    </message>
     <message numerus="yes">
         <location filename="../sources/replacesymbols.cpp" line="174"/>
         <source>Replace %n symbol(s)</source>
@@ -38221,6 +38225,18 @@ si possono utilizzare le seguenti variabili:
     <message>
         <source>Open or create a project to add the component to.</source>
         <translation type="unfinished">Apri o crea un progetto a cui aggiungere il componente.</translation>
+    </message>
+    <message>
+        <source>Edit terminals...</source>
+        <translation type="unfinished">Modifica morsetti...</translation>
+    </message>
+    <message>
+        <source>Edit terminals</source>
+        <translation type="unfinished">Modifica morsetti</translation>
+    </message>
+    <message>
+        <source>Terminals of %1, one per line. A range is expanded: I0.0-I1.5, Q0.0-Q0.5, X1:1-8.</source>
+        <translation type="unfinished">Morsetti di %1, uno per riga. Gli intervalli vengono espansi: I0.0-I1.5, Q0.0-Q0.5, X1:1-8.</translation>
     </message>
 </context>
 <context>

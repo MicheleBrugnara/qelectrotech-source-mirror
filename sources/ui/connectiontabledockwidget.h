@@ -119,6 +119,7 @@ class ConnectionTableDockWidget : public QDockWidget
 						const LogicalModel::End &connect_to = LogicalModel::End());
 		bool placeDevice(const QUuid &device, bool new_folio);
 		void renameDevice(const QUuid &device);
+		void editPins(const QUuid &device);
 		void connectTo(const LogicalModel::End &end);
 		void rename(Terminal *terminal, const QString &proposed);
 		void tell(const QString &text);

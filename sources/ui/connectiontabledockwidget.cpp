@@ -690,6 +690,10 @@ void ConnectionTableDockWidget::onContextMenu(const QPoint &pos)
 			placeDevice(device, true);
 		});
 		menu.addSeparator();
+		QAction *pins = menu.addAction(tr("Edit terminals..."));
+		connect(pins, &QAction::triggered, this, [this, device]() {
+			editPins(device);
+		});
 		QAction *label = menu.addAction(QET::Icons::EditRename, tr("Rename component..."));
 		connect(label, &QAction::triggered, this, [this, device]() {
 			renameDevice(device);
@@ -883,6 +887,32 @@ bool ConnectionTableDockWidget::placeDevice(const QUuid &device, bool new_folio)
 	folio->setEventInterface(placing);
 	view->setFocus();
 	return true;
+}
+
+/**
+	@brief ConnectionTableDockWidget::editPins
+	Write the terminals of the component @p device, one per line; ranges
+	as I0.0-I1.5 or 1-8 are expanded
+*/
+void ConnectionTableDockWidget::editPins(const QUuid &device)
+{
+	const int index = m_project ? m_project->logicalModel().indexOf(device) : -1;
+	if (index < 0)
+		return;
+	const LogicalModel::Device &component = m_project->logicalModel().devices.at(index);
+	bool ok = false;
+	const QString text = QInputDialog::getMultiLineText(
+				this, tr("Edit terminals"),
+				tr("Terminals of %1, one per line. A range is expanded: "
+				   "I0.0-I1.5, Q0.0-Q0.5, X1:1-8.").arg(component.label),
+				component.pins.join(QLatin1Char('\n')), &ok);
+	if (!ok)
+		return;
+	if (ConnectionTable::setDevicePins(m_project, device, LogicalModel::expandPins(text))) {
+		reload();
+		if (QTreeWidgetItem *row = itemOf(device))
+			row->setExpanded(true);
+	}
 }
 
 void ConnectionTableDockWidget::renameDevice(const QUuid &device)

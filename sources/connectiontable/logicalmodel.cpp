@@ -126,6 +126,50 @@ QString LogicalModel::nextLabel(const QString &label, const QStringList &used)
 	return candidate;
 }
 
+QStringList LogicalModel::expandPins(const QString &text)
+{
+		//A PLC address: byte.bit, the bits from 0 to 7
+	static const QRegularExpression bits(QStringLiteral(
+		"^(\\D*?)(\\d+)\\.([0-7])\\s*-\\s*(\\D*?)(\\d+)\\.([0-7])$"));
+	static const QRegularExpression numbers(QStringLiteral(
+		"^(.*?)(\\d+)\\s*-\\s*(\\D*?)(\\d+)$"));
+		//Not to run away on a typing slip
+	constexpr int MaxRange = 512;
+	QStringList pins;
+	auto add = [&pins](const QString &pin) {
+		if (!pin.isEmpty() && !pins.contains(pin))
+			pins.append(pin);
+	};
+	const QStringList tokens = text.split(QRegularExpression(QStringLiteral("[\\n,;]")));
+	for (QString token : tokens) {
+		token = token.trimmed();
+		auto match = bits.match(token);
+		if (match.hasMatch() && (match.captured(4).isEmpty()
+								 || match.captured(4) == match.captured(1))) {
+			const int first = match.captured(2).toInt() * 8 + match.captured(3).toInt();
+			const int last = match.captured(5).toInt() * 8 + match.captured(6).toInt();
+			if (last >= first && last - first < MaxRange) {
+				for (int n = first; n <= last; ++n)
+					add(QStringLiteral("%1%2.%3").arg(match.captured(1)).arg(n / 8).arg(n % 8));
+				continue;
+			}
+		}
+		match = numbers.match(token);
+		if (match.hasMatch() && (match.captured(3).isEmpty()
+								 || match.captured(3) == match.captured(1))) {
+			const int first = match.captured(2).toInt();
+			const int last = match.captured(4).toInt();
+			if (last >= first && last - first < MaxRange) {
+				for (int n = first; n <= last; ++n)
+					add(match.captured(1) + QString::number(n));
+				continue;
+			}
+		}
+		add(token);
+	}
+	return pins;
+}
+
 QDomElement LogicalModel::toXml(QDomDocument &document) const
 {
 	QDomElement root = document.createElement(QStringLiteral("logicaldevices"));

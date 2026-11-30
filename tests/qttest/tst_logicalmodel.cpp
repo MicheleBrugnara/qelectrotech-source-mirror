@@ -93,6 +93,21 @@ class tst_logicalmodel : public QObject
 			QCOMPARE(model.indexOf(coil), -1);
 		}
 
+		void rangesOfTerminalsAreExpanded()
+		{
+			QCOMPARE(LogicalModel::expandPins(QStringLiteral("I0.6-I1.1\nL+, M")),
+					 (QStringList{QStringLiteral("I0.6"), QStringLiteral("I0.7"),
+								  QStringLiteral("I1.0"), QStringLiteral("I1.1"),
+								  QStringLiteral("L+"), QStringLiteral("M")}));
+			QCOMPARE(LogicalModel::expandPins(QStringLiteral("X1:1-3; A1-A2; A1")),
+					 (QStringList{QStringLiteral("X1:1"), QStringLiteral("X1:2"),
+								  QStringLiteral("X1:3"), QStringLiteral("A1"),
+								  QStringLiteral("A2")}));
+				//Backwards: kept as written
+			QCOMPARE(LogicalModel::expandPins(QStringLiteral("5-1")),
+					 QStringList{QStringLiteral("5-1")});
+		}
+
 		void labelsAreNumbered()
 		{
 			const QStringList used{QStringLiteral("-K1"), QStringLiteral("-K2"),
