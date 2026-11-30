@@ -332,6 +332,10 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/exportpropertieswidget.h
   ${QET_DIR}/sources/genericpanel.cpp
   ${QET_DIR}/sources/genericpanel.h
+  ${QET_DIR}/sources/connectiontable/connectiontable.cpp
+  ${QET_DIR}/sources/connectiontable/connectiontable.h
+  ${QET_DIR}/sources/connectiontable/pinnames.cpp
+  ${QET_DIR}/sources/connectiontable/pinnames.h
   ${QET_DIR}/sources/genericdevice/genericdevice.cpp
   ${QET_DIR}/sources/genericdevice/genericdevice.h
   ${QET_DIR}/sources/genericdevice/genericdevicewizard.cpp
@@ -959,6 +963,8 @@ set(QET_SRC_FILES
 
   ${QET_DIR}/sources/ui/aboutqetdialog.cpp
   ${QET_DIR}/sources/ui/aboutqetdialog.h
+  ${QET_DIR}/sources/ui/connectiontabledockwidget.cpp
+  ${QET_DIR}/sources/ui/connectiontabledockwidget.h
   ${QET_DIR}/sources/ui/devicenavigatordockwidget.cpp
   ${QET_DIR}/sources/ui/devicenavigatordockwidget.h
   ${QET_DIR}/sources/ui/devicenavigatorfilterdialog.cpp

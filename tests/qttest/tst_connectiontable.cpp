@@ -1,0 +1,223 @@
+/*
+	Copyright 2006-2026 The QElectroTech Team
+	This file is part of QElectroTech.
+
+	QElectroTech is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 2 of the License, or
+	(at your option) any later version.
+
+	QElectroTech is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
+
+	You should have received a copy of the GNU General Public License
+	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
+*/
+// SPDX-License-Identifier: GPL-2.0-or-later
+#include "ElementsCollection/elementslocation.h"
+#include "ElementsCollection/xmlelementcollection.h"
+#include "connectiontable/connectiontable.h"
+#include "diagram.h"
+#include "factory/elementfactory.h"
+#include "qetapptest.h"
+#include "qetgraphicsitem/conductor.h"
+#include "qetgraphicsitem/element.h"
+#include "qetgraphicsitem/terminal.h"
+#include "qetproject.h"
+#include "ui/connectiontabledockwidget.h"
+
+#include <QDomDocument>
+#include <QTreeWidget>
+#include <QUndoStack>
+#include <QtTest>
+
+/**
+	The Components and connections panel: the names of the terminals, a
+	symbol placed wired to a terminal, two terminals wired together, a
+	terminal renamed, and the table showing it all.
+*/
+class tst_connectiontable : public QObject
+{
+	Q_OBJECT
+
+		//An element import/<file>.elmt with @p terminals and @p texts
+	static bool define(QETProject *project, const QString &file,
+					   const QString &terminals, const QString &texts = QString())
+	{
+		QDomDocument definition;
+		if (!definition.setContent(QString(
+				R"(<definition type="element" link_type="simple" uuid="%1" width="60" height="60" hotspot_x="30" hotspot_y="30">
+<names><name lang="en">%2</name></names>
+<description><line x1="-10" y1="-10" x2="10" y2="10"/>%3%4</description></definition>)")
+				.arg(QUuid::createUuid().toString(), file, texts, terminals)))
+			return false;
+		return project->embeddedElementCollection()->addElementDefinition(
+					QStringLiteral("import"), file, definition.documentElement());
+	}
+
+	static QString terminal(int x, int y, const QString &orientation,
+							const QString &name = QString())
+	{
+		return QStringLiteral("<terminal x=\"%1\" y=\"%2\" orientation=\"%3\" name=\"%4\" uuid=\"%5\"/>")
+				.arg(x).arg(y).arg(orientation, name, QUuid::createUuid().toString());
+	}
+
+		//A PLC with two unnamed inputs facing down, I0.0 and I0.1 written
+		//above them, and an output facing right; a coil A1 on top, A2 below
+	static void defineAll(QETProject *project)
+	{
+		QVERIFY(define(project, QStringLiteral("plc"),
+					   terminal(0, 20, QStringLiteral("s"))
+					   + terminal(20, 20, QStringLiteral("s"))
+					   + terminal(30, 0, QStringLiteral("e"), QStringLiteral("Q0.0")),
+					   QStringLiteral("<text text=\"I0.0\" x=\"-6\" y=\"12\" font=\"Sans,6,-1\"/>"
+									  "<text text=\"I0.1\" x=\"14\" y=\"12\" font=\"Sans,6,-1\"/>")));
+		QVERIFY(define(project, QStringLiteral("coil"),
+					   terminal(0, -20, QStringLiteral("n"), QStringLiteral("A1"))
+					   + terminal(0, 20, QStringLiteral("s"), QStringLiteral("A2"))));
+	}
+
+	static ElementsLocation location(QETProject *project, const QString &file)
+	{
+		return ElementsLocation(QStringLiteral("embed://import/%1.elmt").arg(file), project);
+	}
+
+	static Element *place(Diagram *diagram, const QString &file, const QPointF &pos,
+						  const QString &label)
+	{
+		int state = 0;
+		Element *element = ElementFactory::Instance()->createElement(
+					location(diagram->project(), file), nullptr, &state);
+		if (state || !element) return nullptr;
+		diagram->addItem(element);
+		element->setPos(pos);
+		auto info = element->elementInformations();
+		info.addValue(QStringLiteral("label"), label);
+		info.remove(QStringLiteral("formula"));
+		element->setElementInformations(info);
+		return element;
+	}
+
+	private slots:
+		void theNamesAreReadFromTheDrawing()
+		{
+			QETProject project;
+			Diagram *folio = project.addNewDiagram();
+			defineAll(&project);
+			Element *plc = place(folio, QStringLiteral("plc"), QPointF(200, 100), QStringLiteral("PLC1"));
+			QVERIFY(plc);
+
+			QList<Terminal *> guessed;
+			const auto names = ConnectionTable::pinNames(plc, &guessed);
+			const QList<Terminal *> pins = plc->terminals();
+			QCOMPARE(pins.size(), 3);
+			QCOMPARE(names.value(pins.at(0)), QStringLiteral("I0.0"));
+			QCOMPARE(names.value(pins.at(1)), QStringLiteral("I0.1"));
+			QCOMPARE(names.value(pins.at(2)), QStringLiteral("Q0.0"));
+			QCOMPARE(guessed.size(), 2);
+			QVERIFY(!guessed.contains(pins.at(2)));
+		}
+
+		void aSymbolIsPlacedInLineAndWired()
+		{
+			QETProject project;
+			Diagram *folio = project.addNewDiagram();
+			defineAll(&project);
+			Element *plc = place(folio, QStringLiteral("plc"), QPointF(200, 100), QStringLiteral("PLC1"));
+			QVERIFY(plc);
+			Terminal *input = plc->terminals().at(0);
+
+			QString error;
+			Element *coil = ConnectionTable::placeFrom(
+						input, location(&project, QStringLiteral("coil")), &error);
+			QVERIFY2(coil, qPrintable(error));
+			QCOMPARE(coil->diagram(), folio);
+			Terminal *a1 = coil->terminals().at(0);
+				//Below the input, facing it, wired straight
+			QCOMPARE(ConnectionTable::wiredTo(input), QList<Terminal *>{a1});
+			QCOMPARE(a1->dockConductor().x(), input->dockConductor().x());
+			QVERIFY(a1->dockConductor().y() > input->dockConductor().y());
+			QVERIFY(!coil->sceneBoundingRect().intersects(plc->sceneBoundingRect()));
+
+				//One step of undo takes the symbol and its wire away
+			project.undoStack()->undo();
+			QVERIFY(!folio->elements().contains(coil));
+			QVERIFY(input->conductors().isEmpty());
+		}
+
+		void aSymbolIsTurnedToFaceTheTerminal()
+		{
+			QETProject project;
+			Diagram *folio = project.addNewDiagram();
+			defineAll(&project);
+			Element *plc = place(folio, QStringLiteral("plc"), QPointF(200, 100), QStringLiteral("PLC1"));
+			QVERIFY(plc);
+			Terminal *output = plc->terminals().at(2);
+
+			QString error;
+			Element *coil = ConnectionTable::placeFrom(
+						output, location(&project, QStringLiteral("coil")), &error);
+			QVERIFY2(coil, qPrintable(error));
+			QCOMPARE(ConnectionTable::wiredTo(output).size(), 1);
+			Terminal *end = ConnectionTable::wiredTo(output).first();
+			QCOMPARE(end->orientation(), Qet::West);
+			QCOMPARE(end->dockConductor().y(), output->dockConductor().y());
+			QVERIFY(end->dockConductor().x() > output->dockConductor().x());
+		}
+
+		void twoTerminalsAreWiredAndOneRenamed()
+		{
+			QETProject project;
+			Diagram *folio = project.addNewDiagram();
+			defineAll(&project);
+			Element *k1 = place(folio, QStringLiteral("coil"), QPointF(100, 100), QStringLiteral("K1"));
+			Element *k2 = place(folio, QStringLiteral("coil"), QPointF(300, 100), QStringLiteral("K2"));
+			QVERIFY(k1 && k2);
+			Terminal *a2 = k1->terminals().at(1);
+			Terminal *a1 = k2->terminals().at(0);
+
+			QString error;
+			QVERIFY2(ConnectionTable::connect(a2, a1, &error), qPrintable(error));
+			QVERIFY(a2->isLinkedTo(a1));
+			QCOMPARE(ConnectionTable::pinText(a1, QStringLiteral("A1")), QStringLiteral("K2:A1"));
+
+			QVERIFY(ConnectionTable::rename(a2, QStringLiteral("X2")));
+			QCOMPARE(a2->name(), QStringLiteral("X2"));
+			project.undoStack()->undo();
+			QCOMPARE(a2->name(), QStringLiteral("A2"));
+		}
+
+		void theTableShowsTheSymbolsAndTheirWires()
+		{
+			QETProject project;
+			Diagram *folio = project.addNewDiagram();
+			defineAll(&project);
+			Element *plc = place(folio, QStringLiteral("plc"), QPointF(200, 100), QStringLiteral("PLC1"));
+			QVERIFY(plc);
+
+			ConnectionTableDockWidget table;
+			table.setProject(&project);
+			QTreeWidgetItem *row = table.itemOf(plc);
+			QVERIFY(row);
+			QCOMPARE(row->childCount(), 3);
+			QCOMPARE(row->child(0)->text(ConnectionTableDockWidget::NameColumn), QStringLiteral("I0.0"));
+			QCOMPARE(row->child(0)->text(ConnectionTableDockWidget::ConnectedColumn), QStringLiteral("free"));
+
+				//New symbol connected here, from the row of I0.0
+			Element *coil = table.newSymbolAt(row->child(0), location(&project, QStringLiteral("coil")));
+			QVERIFY(coil);
+			QTreeWidgetItem *input = table.itemOf(plc->terminals().at(0));
+			QVERIFY(input);
+			QVERIFY(input->text(ConnectionTableDockWidget::ConnectedColumn).endsWith(QStringLiteral(":A1")));
+			QTreeWidgetItem *coil_row = table.itemOf(coil);
+			QVERIFY(coil_row);
+			QCOMPARE(coil_row->child(1)->text(ConnectionTableDockWidget::NameColumn), QStringLiteral("A2"));
+			QCOMPARE(coil_row->child(1)->text(ConnectionTableDockWidget::ConnectedColumn), QStringLiteral("free"));
+			QCOMPARE(coil_row->child(0)->text(ConnectionTableDockWidget::ConnectedColumn), QStringLiteral("PLC1:I0.0"));
+		}
+};
+
+QET_APP_TEST_MAIN(tst_connectiontable)
+#include "tst_connectiontable.moc"
