@@ -46,6 +46,7 @@
 	  </device>
 	  <connection from="{...}" from_pin="I0.0" to="{...}" to_pin="1"/>
 	  <potential uuid="{...}" name="+24V"/>
+	  <section name="Panel/Supply"/>
 	</logicaldevices>
 	@endcode
 	A project without components to place is saved as before.
@@ -62,6 +63,7 @@ class LogicalModel
 			QString description;
 			QStringList pins;      ///< its terminals' names
 			QUuid placed;          ///< the symbol drawn for it, once placed
+			QString section;       ///< where it is listed, "Panel/Supply"
 
 			bool operator==(const Device &o) const;
 			bool operator!=(const Device &o) const {return !(*this == o);}
@@ -99,12 +101,15 @@ class LogicalModel
 
 		QList<Connection> connections;
 		QList<Potential> potentials;
+			/// The sections made, even empty, as "Panel" and "Panel/Supply"
+		QStringList sections;
 
 		bool isEmpty() const
-		{return devices.isEmpty() && connections.isEmpty() && potentials.isEmpty();}
+		{return devices.isEmpty() && connections.isEmpty() && potentials.isEmpty()
+				&& sections.isEmpty();}
 		bool operator==(const LogicalModel &o) const
 		{return devices == o.devices && connections == o.connections
-				&& potentials == o.potentials;}
+				&& potentials == o.potentials && sections == o.sections;}
 		bool operator!=(const LogicalModel &o) const {return !(*this == o);}
 
 		int indexOf(const QUuid &device) const;

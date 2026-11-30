@@ -24,7 +24,7 @@ bool LogicalModel::Device::operator==(const Device &o) const
 {
 	return uuid == o.uuid && label == o.label && symbol == o.symbol
 		&& name == o.name && description == o.description
-		&& pins == o.pins && placed == o.placed;
+		&& pins == o.pins && placed == o.placed && section == o.section;
 }
 
 int LogicalModel::indexOf(const QUuid &device) const
@@ -202,11 +202,18 @@ QDomElement LogicalModel::toXml(QDomDocument &document) const
 			e.setAttribute(QStringLiteral("description"), device.description);
 		if (!device.placed.isNull())
 			e.setAttribute(QStringLiteral("placed"), device.placed.toString());
+		if (!device.section.isEmpty())
+			e.setAttribute(QStringLiteral("section"), device.section);
 		for (const QString &pin : device.pins) {
 			QDomElement p = document.createElement(QStringLiteral("pin"));
 			p.setAttribute(QStringLiteral("name"), pin);
 			e.appendChild(p);
 		}
+		root.appendChild(e);
+	}
+	for (const QString &section : sections) {
+		QDomElement e = document.createElement(QStringLiteral("section"));
+		e.setAttribute(QStringLiteral("name"), section);
 		root.appendChild(e);
 	}
 	for (const Potential &potential : potentials) {
@@ -240,10 +247,17 @@ LogicalModel LogicalModel::fromXml(const QDomElement &element)
 		device.name = e.attribute(QStringLiteral("name"));
 		device.description = e.attribute(QStringLiteral("description"));
 		device.placed = QUuid(e.attribute(QStringLiteral("placed")));
+		device.section = e.attribute(QStringLiteral("section"));
 		for (QDomElement p = e.firstChildElement(QStringLiteral("pin")); !p.isNull();
 			 p = p.nextSiblingElement(QStringLiteral("pin")))
 			device.pins.append(p.attribute(QStringLiteral("name")));
 		model.devices.append(device);
+	}
+	for (QDomElement e = element.firstChildElement(QStringLiteral("section")); !e.isNull();
+		 e = e.nextSiblingElement(QStringLiteral("section"))) {
+		const QString name = e.attribute(QStringLiteral("name")).trimmed();
+		if (!name.isEmpty() && !model.sections.contains(name))
+			model.sections.append(name);
 	}
 	for (QDomElement e = element.firstChildElement(QStringLiteral("potential")); !e.isNull();
 		 e = e.nextSiblingElement(QStringLiteral("potential"))) {

@@ -644,6 +644,137 @@ namespace ConnectionTable
 	}
 
 	/**
+		@return @p section written cleanly: "Panel / Supply/" gives
+		"Panel/Supply"
+	*/
+	QString normalizedSection(const QString &section)
+	{
+		QStringList parts;
+		for (const QString &part : section.split(QLatin1Char('/')))
+			if (!part.trimmed().isEmpty())
+				parts << part.trimmed();
+		return parts.join(QLatin1Char('/'));
+	}
+
+	namespace {
+			/// Make @p section, and the sections holding it, known to @p model
+		void ensureSection(LogicalModel &model, const QString &section)
+		{
+			const QStringList parts = section.split(QLatin1Char('/'), Qt::SkipEmptyParts);
+			for (int i = 1; i <= parts.size(); ++i) {
+				const QString path = parts.mid(0, i).join(QLatin1Char('/'));
+				if (!model.sections.contains(path))
+					model.sections.append(path);
+			}
+		}
+
+		bool isIn(const QString &section, const QString &path)
+		{
+			return section == path || section.startsWith(path + QLatin1Char('/'));
+		}
+	}
+
+	bool addSection(QETProject *project, const QString &section)
+	{
+		const QString path = normalizedSection(section);
+		if (!project || project->isReadOnly() || path.isEmpty()
+			|| project->logicalModel().sections.contains(path))
+			return false;
+		LogicalModel after = project->logicalModel();
+		ensureSection(after, path);
+		push(project, after, QObject::tr("Add the section %1").arg(path));
+		return true;
+	}
+
+	/**
+		@brief setDeviceSection
+		List @p device in @p section ("" for none). A symbol drawn without
+		being added to the project first is taken into it, under its own
+		uuid, so that its connections stay as they are.
+	*/
+	bool setDeviceSection(QETProject *project, const QUuid &device, const QString &section)
+	{
+		if (!project || project->isReadOnly())
+			return false;
+		const QString path = normalizedSection(section);
+		LogicalModel after = project->logicalModel();
+		int index = after.indexOf(device);
+		if (index < 0) {
+			Element *element = findElement(project, device);
+			if (!element)
+				return false;
+			LogicalModel::Device adopted;
+			adopted.uuid = element->uuid();
+			adopted.placed = element->uuid();
+			adopted.label = elementText(element);
+			adopted.symbol = element->location().collectionPath(true);
+			adopted.name = element->name();
+			for (const QString &pin : pinNames(element))
+				if (!pin.isEmpty() && !adopted.pins.contains(pin))
+					adopted.pins << pin;
+			after.devices.append(adopted);
+			index = after.devices.size() - 1;
+		}
+		if (after.devices.at(index).section == path && after == project->logicalModel())
+			return false;
+		after.devices[index].section = path;
+		if (!path.isEmpty())
+			ensureSection(after, path);
+		push(project, after, QObject::tr("Move %1 to %2")
+			 .arg(after.devices.at(index).label,
+				  path.isEmpty() ? QObject::tr("no section") : path));
+		return true;
+	}
+
+	bool renameSection(QETProject *project, const QString &from, const QString &to)
+	{
+		const QString old_path = normalizedSection(from);
+		const QString new_path = normalizedSection(to);
+		if (!project || project->isReadOnly() || old_path.isEmpty() || new_path.isEmpty()
+			|| old_path == new_path || isIn(new_path, old_path))
+			return false;
+		LogicalModel after = project->logicalModel();
+		auto moved = [&](const QString &section) {
+			return new_path + section.mid(old_path.size());
+		};
+		QStringList sections;
+		for (const QString &section : std::as_const(after.sections)) {
+			const QString name = isIn(section, old_path) ? moved(section) : section;
+			if (!sections.contains(name))
+				sections << name;
+		}
+		after.sections = sections;
+		ensureSection(after, new_path);
+		for (auto &device : after.devices)
+			if (isIn(device.section, old_path))
+				device.section = moved(device.section);
+		push(project, after, QObject::tr("Rename the section %1").arg(new_path));
+		return true;
+	}
+
+		/// Take @p section and the sections in it away; their components
+		/// go to the section holding it
+	bool removeSection(QETProject *project, const QString &section)
+	{
+		const QString path = normalizedSection(section);
+		if (!project || project->isReadOnly() || path.isEmpty())
+			return false;
+		const int slash = path.lastIndexOf(QLatin1Char('/'));
+		const QString parent = slash < 0 ? QString() : path.left(slash);
+		LogicalModel after = project->logicalModel();
+		for (int i = after.sections.size() - 1; i >= 0; --i)
+			if (isIn(after.sections.at(i), path))
+				after.sections.removeAt(i);
+		for (auto &device : after.devices)
+			if (isIn(device.section, path))
+				device.section = parent;
+		if (after == project->logicalModel())
+			return false;
+		push(project, after, QObject::tr("Delete the section %1").arg(path));
+		return true;
+	}
+
+	/**
 		Give the component @p device the terminals @p pins, e.g. the I/O
 		of a PLC whose symbol has none; the connections of the terminals
 		taken away go with them

@@ -365,6 +365,46 @@ class tst_connectiontable : public QObject
 			QCOMPARE(project.logicalModel().connections.size(), 1);
 		}
 
+		void componentsAreSorted()
+		{
+			QETProject project;
+			Diagram *folio = project.addNewDiagram();
+			defineAll(&project);
+			const QUuid plc = ConnectionTable::addDevice(
+						&project, location(&project, QStringLiteral("plc")), QStringLiteral("-A1"));
+			QVERIFY(ConnectionTable::addSection(&project, QStringLiteral(" Panel / Supply /")));
+			QCOMPARE(project.logicalModel().sections,
+					 (QStringList{QStringLiteral("Panel"), QStringLiteral("Panel/Supply")}));
+			QVERIFY(ConnectionTable::setDeviceSection(&project, plc, QStringLiteral("Panel/Supply")));
+
+				//A symbol drawn straight on a folio is taken in, same uuid
+			Element *k1 = place(folio, QStringLiteral("coil"), QPointF(100, 100), QStringLiteral("K1"));
+			QVERIFY(ConnectionTable::setDeviceSection(&project, k1->uuid(), QStringLiteral("Field")));
+			const int adopted = project.logicalModel().indexOf(k1->uuid());
+			QVERIFY(adopted >= 0);
+			QCOMPARE(project.logicalModel().devices.at(adopted).placed, k1->uuid());
+			QCOMPARE(ConnectionTable::drawnAs(&project, k1->uuid()), k1);
+
+			ConnectionTableDockWidget table;
+			table.setProject(&project);
+			QTreeWidgetItem *row = table.itemOf(plc);
+			QVERIFY(row && row->parent());
+			QCOMPARE(row->parent()->text(ConnectionTableDockWidget::NameColumn), QStringLiteral("Supply"));
+			QCOMPARE(row->parent()->parent()->text(ConnectionTableDockWidget::NameColumn),
+					 QStringLiteral("Panel"));
+			QCOMPARE(table.itemOf(k1)->parent()->text(ConnectionTableDockWidget::NameColumn),
+					 QStringLiteral("Field"));
+
+			QVERIFY(ConnectionTable::renameSection(&project, QStringLiteral("Panel"), QStringLiteral("Cabinet")));
+			QCOMPARE(project.logicalModel().devices.first().section, QStringLiteral("Cabinet/Supply"));
+				//Deleted, its components go up one
+			QVERIFY(ConnectionTable::removeSection(&project, QStringLiteral("Cabinet/Supply")));
+			QCOMPARE(project.logicalModel().devices.first().section, QStringLiteral("Cabinet"));
+			QVERIFY(!project.logicalModel().sections.contains(QStringLiteral("Cabinet/Supply")));
+			project.undoStack()->undo();
+			QCOMPARE(project.logicalModel().devices.first().section, QStringLiteral("Cabinet/Supply"));
+		}
+
 		void theTableShowsTheComponentsToPlace()
 		{
 			QETProject project;

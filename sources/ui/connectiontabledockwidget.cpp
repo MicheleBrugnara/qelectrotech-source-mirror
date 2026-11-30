@@ -37,6 +37,7 @@
 
 #include <QAction>
 #include <QCollator>
+#include <QDropEvent>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QInputDialog>
@@ -70,6 +71,28 @@ namespace {
 				? ElementsLocation(path, project)
 				: ElementsLocation(path);
 	}
+}
+
+namespace {
+		/// The tree of the panel: a row dropped is handed to @p dropped
+		/// rather than moved, the table being made again from the project
+	class DropTree : public QTreeWidget
+	{
+		public:
+			using QTreeWidget::QTreeWidget;
+			std::function<void(QTreeWidgetItem *, QTreeWidgetItem *)> dropped;
+
+		protected:
+			void dropEvent(QDropEvent *event) override
+			{
+				QTreeWidgetItem *dragged = currentItem();
+				QTreeWidgetItem *target = itemAt(event->position().toPoint());
+				event->setDropAction(Qt::IgnoreAction);
+				event->accept();
+				if (dropped && dragged != target)
+					dropped(dragged, target);
+			}
+	};
 }
 
 ConnectionTableDockWidget::ConnectionTableDockWidget(QWidget *parent) :
@@ -118,7 +141,15 @@ ConnectionTableDockWidget::ConnectionTableDockWidget(QWidget *parent) :
 	top->addWidget(m_search, 1);
 	layout->addLayout(top);
 
-	m_tree = new QTreeWidget(content);
+	auto *tree = new DropTree(content);
+	tree->dropped = [this](QTreeWidgetItem *dragged, QTreeWidgetItem *target) {
+		dropOn(dragged, target);
+	};
+	tree->setDragEnabled(true);
+	tree->setAcceptDrops(true);
+	tree->setDropIndicatorShown(true);
+	tree->setDragDropMode(QAbstractItemView::InternalMove);
+	m_tree = tree;
 	m_tree->setObjectName(QStringLiteral("m_tree"));
 	m_tree->setColumnCount(ColumnCount);
 	m_tree->setHeaderLabels({tr("Component / terminal"), tr("Symbol"),
@@ -226,20 +257,32 @@ void ConnectionTableDockWidget::reload()
 	m_dirty = false;
 	m_reload_timer->stop();
 
-		//What to keep across the reload
+		//What to keep across the reload: the components opened, the
+		//sections and groups closed
 	QSet<QUuid> expanded;
-	for (int i = 0; i < m_tree->topLevelItemCount(); ++i) {
-		QTreeWidgetItem *item = m_tree->topLevelItem(i);
+	std::function<void(QTreeWidgetItem *)> look = [&](QTreeWidgetItem *item) {
 		const auto row = m_rows.constFind(item);
-		if (row != m_rows.constEnd() && item->isExpanded())
+		if (row != m_rows.constEnd() && row.value().pin.isEmpty() && item->isExpanded())
 			expanded.insert(row.value().device);
-	}
+		const auto group = m_groups.constFind(item);
+		if (group != m_groups.constEnd()) {
+			if (item->isExpanded())
+				m_collapsed.remove(group.value());
+			else
+				m_collapsed.insert(group.value());
+		}
+		for (int i = 0; i < item->childCount(); ++i)
+			look(item->child(i));
+	};
+	for (int i = 0; i < m_tree->topLevelItemCount(); ++i)
+		look(m_tree->topLevelItem(i));
 	const Row current_row = m_rows.value(m_tree->currentItem());
 	const int scroll = m_tree->verticalScrollBar()->value();
 
 	m_tree->clear();
 	m_library_item = nullptr;
 	m_rows.clear();
+	m_groups.clear();
 	for (const auto &connection : std::as_const(m_folio_connections))
 		disconnect(connection);
 	m_folio_connections.clear();
@@ -322,9 +365,59 @@ void ConnectionTableDockWidget::reload()
 				&& row.pin == current_row.pin;
 	};
 
-		//The potentials, then the components not drawn yet
+	auto newItem = [this](QTreeWidgetItem *parent) {
+		return parent ? new QTreeWidgetItem(parent) : new QTreeWidgetItem(m_tree);
+	};
+	auto newGroup = [this, &newItem](QTreeWidgetItem *parent, const QString &text,
+									 const QString &key) {
+		QTreeWidgetItem *group = newItem(parent);
+		group->setText(NameColumn, text);
+		group->setIcon(NameColumn, QET::Icons::Folder);
+		QFont font = group->font(NameColumn);
+		font.setBold(true);
+		group->setFont(NameColumn, font);
+		group->setFirstColumnSpanned(true);
+		m_groups.insert(group, key);
+		return group;
+	};
+	auto openGroups = [this]() {
+		for (auto it = m_groups.constBegin(); it != m_groups.constEnd(); ++it)
+			it.key()->setExpanded(!m_collapsed.contains(it.value()));
+	};
+	const bool grouped = !model.isEmpty();
+
+		//The potentials, in a group of their own
+	QTreeWidgetItem *potentials = model.potentials.isEmpty()
+			? nullptr
+			: newGroup(nullptr, tr("Potentials"), QStringLiteral("group:potentials"));
+
+		//The sections, sorted, each in the one holding it
+	QHash<QString, QTreeWidgetItem *> sections;
+	QStringList paths = model.sections;
+	for (const auto &device : model.devices)
+		if (!device.section.isEmpty() && !paths.contains(device.section))
+			paths << device.section;
+	std::sort(paths.begin(), paths.end(), [&collator](const QString &a, const QString &b) {
+		return collator.compare(a, b) < 0;
+	});
+	std::function<QTreeWidgetItem *(const QString &)> sectionItem =
+			[&](const QString &path) -> QTreeWidgetItem * {
+		if (path.isEmpty())
+			return nullptr;
+		if (QTreeWidgetItem *known = sections.value(path))
+			return known;
+		const int slash = path.lastIndexOf(QLatin1Char('/'));
+		QTreeWidgetItem *parent = slash < 0 ? nullptr : sectionItem(path.left(slash));
+		QTreeWidgetItem *item = newGroup(parent, path.mid(slash + 1),
+										 QStringLiteral("section:") + path);
+		sections.insert(path, item);
+		return item;
+	};
+	for (const QString &path : std::as_const(paths))
+		sectionItem(path);
+
 	for (const LogicalModel::Potential &potential : model.potentials) {
-		auto *potential_item = new QTreeWidgetItem(m_tree);
+		auto *potential_item = newItem(potentials);
 		potential_item->setText(NameColumn, potential.name);
 		potential_item->setText(SymbolColumn, tr("Potential"));
 		potential_item->setIcon(NameColumn, QET::Icons::Conductor);
@@ -355,7 +448,7 @@ void ConnectionTableDockWidget::reload()
 	for (const LogicalModel::Device &device : model.devices) {
 		if (drawn.contains(device.placed))
 			continue;
-		auto *device_item = new QTreeWidgetItem(m_tree);
+		auto *device_item = newItem(sectionItem(device.section));
 		device_item->setText(NameColumn, device.label);
 		device_item->setText(SymbolColumn, device.name);
 		device_item->setText(FolioColumn, tr("to place"));
@@ -405,10 +498,21 @@ void ConnectionTableDockWidget::reload()
 		}
 	}
 
+		//The symbols drawn without being added to the project first
+	QTreeWidgetItem *others_item = nullptr;
+	auto others = [&]() {
+		if (!others_item)
+			others_item = newGroup(nullptr, tr("Other symbols on the folios"),
+								   QStringLiteral("group:others"));
+		return others_item;
+	};
+
 	for (Element *element : std::as_const(elements)) {
 		const int logical = model.indexOfPlaced(element->uuid());
 		const QUuid device = logical >= 0 ? model.devices.at(logical).uuid : element->uuid();
-		auto *element_item = new QTreeWidgetItem(m_tree);
+		auto *element_item = newItem(
+					logical >= 0 ? sectionItem(model.devices.at(logical).section)
+								 : grouped ? others() : nullptr);
 		element_item->setText(NameColumn, ConnectionTable::elementText(element));
 		element_item->setText(SymbolColumn, element->name());
 		if (Diagram *diagram = element->diagram()) {
@@ -510,6 +614,7 @@ void ConnectionTableDockWidget::reload()
 		element_item->setExpanded(expanded.contains(device));
 	}
 
+	openGroups();
 	for (int column = 0; column < ColumnCount; ++column)
 		m_tree->resizeColumnToContents(column);
 	applyFilter();
@@ -532,24 +637,23 @@ void ConnectionTableDockWidget::applyFilter()
 				return true;
 		return false;
 	};
-	for (int i = 0; i < m_tree->topLevelItemCount(); ++i) {
-		QTreeWidgetItem *item = m_tree->topLevelItem(i);
-		if (text.isEmpty()) {
-			item->setHidden(false);
-			for (int j = 0; j < item->childCount(); ++j)
-				item->child(j)->setHidden(false);
-			continue;
-		}
-		const bool whole = matches(item);
+		//A row shown with all under it when it matches, else when a row
+		//under it does, opened to show it
+	std::function<bool(QTreeWidgetItem *, bool)> filter =
+			[&](QTreeWidgetItem *item, bool shown) {
+		const bool whole = shown || text.isEmpty() || matches(item);
 		bool any = whole;
-		for (int j = 0; j < item->childCount(); ++j) {
-			const bool child = whole || matches(item->child(j));
-			item->child(j)->setHidden(!child);
-			any = any || child;
-		}
+		for (int j = 0; j < item->childCount(); ++j)
+			any = filter(item->child(j), whole) || any;
 		item->setHidden(!any);
 		if (any && !whole)
 			item->setExpanded(true);
+		return any;
+	};
+	for (int i = 0; i < m_tree->topLevelItemCount(); ++i) {
+		QTreeWidgetItem *item = m_tree->topLevelItem(i);
+		if (item != m_library_item)
+			filter(item, false);
 	}
 	updateLibraryItem();
 }
@@ -698,8 +802,15 @@ void ConnectionTableDockWidget::onFolioSelectionChanged()
 void ConnectionTableDockWidget::onContextMenu(const QPoint &pos)
 {
 	QTreeWidgetItem *item = m_tree->itemAt(pos);
-	if (!item || !m_project)
+	if (!m_project)
 		return;
+	if (!item || m_groups.contains(item)) {
+		QMenu menu(this);
+		fillSectionMenu(&menu, item);
+		if (!menu.isEmpty())
+			menu.exec(m_tree->viewport()->mapToGlobal(pos));
+		return;
+	}
 	QPointer<Element> element = elementOf(item);
 	QPointer<Terminal> terminal = terminalOf(item);
 	const LogicalModel::End end = endOf(item);
@@ -808,8 +919,123 @@ void ConnectionTableDockWidget::onContextMenu(const QPoint &pos)
 			ConnectionTable::removeDevice(m_project, device);
 		});
 	}
+	if (end.pin.isEmpty() && potential < 0) {
+		menu.addSeparator();
+		const QUuid device = end.device;
+		QMenu *move = menu.addMenu(QET::Icons::Folder, tr("Move to section"));
+		const QStringList sections = sectionPaths();
+		for (const QString &section : sections) {
+			QAction *action = move->addAction(section);
+			connect(action, &QAction::triggered, this, [this, device, section]() {
+				ConnectionTable::setDeviceSection(m_project, device, section);
+			});
+		}
+		if (!sections.isEmpty())
+			move->addSeparator();
+		QAction *fresh = move->addAction(QET::Icons::FolderNew, tr("New section..."));
+		connect(fresh, &QAction::triggered, this, [this, device]() {
+			const QString name = askSection(tr("New section"), QString());
+			if (!name.isEmpty())
+				ConnectionTable::setDeviceSection(m_project, device, name);
+		});
+		QAction *none = move->addAction(tr("No section"));
+		connect(none, &QAction::triggered, this, [this, device]() {
+			ConnectionTable::setDeviceSection(m_project, device, QString());
+		});
+	}
 	if (!menu.isEmpty())
 		menu.exec(m_tree->viewport()->mapToGlobal(pos));
+}
+
+/**
+	@return the sections of the project, sorted
+*/
+QStringList ConnectionTableDockWidget::sectionPaths() const
+{
+	QStringList paths;
+	if (!m_project)
+		return paths;
+	paths = m_project->logicalModel().sections;
+	for (const auto &device : m_project->logicalModel().devices)
+		if (!device.section.isEmpty() && !paths.contains(device.section))
+			paths << device.section;
+	QCollator collator;
+	collator.setNumericMode(true);
+	collator.setCaseSensitivity(Qt::CaseInsensitive);
+	std::sort(paths.begin(), paths.end(), [&collator](const QString &a, const QString &b) {
+		return collator.compare(a, b) < 0;
+	});
+	return paths;
+}
+
+QString ConnectionTableDockWidget::askSection(const QString &title, const QString &proposed)
+{
+	bool ok = false;
+	const QString name = QInputDialog::getText(
+				this, title,
+				tr("Name of the section; a / puts it in another, as Panel/Supply:"),
+				QLineEdit::Normal, proposed, &ok);
+	return ok ? ConnectionTable::normalizedSection(name) : QString();
+}
+
+/**
+	@brief ConnectionTableDockWidget::fillSectionMenu
+	The menu of the section or group @p item, or of the empty space when
+	nullptr: make a section, in it or apart; rename or delete it
+*/
+void ConnectionTableDockWidget::fillSectionMenu(QMenu *menu, QTreeWidgetItem *item)
+{
+	const QString key = m_groups.value(item);
+	const QString prefix = QStringLiteral("section:");
+	const QString path = key.startsWith(prefix) ? key.mid(prefix.size()) : QString();
+
+	QAction *fresh = menu->addAction(QET::Icons::FolderNew,
+		path.isEmpty() ? tr("New section...") : tr("New section in %1...").arg(path));
+	connect(fresh, &QAction::triggered, this, [this, path]() {
+		const QString name = askSection(tr("New section"), QString());
+		if (!name.isEmpty())
+			ConnectionTable::addSection(
+						m_project, path.isEmpty() ? name : path + QLatin1Char('/') + name);
+	});
+	if (path.isEmpty())
+		return;
+	QAction *label = menu->addAction(QET::Icons::FolderEdit, tr("Rename section..."));
+	connect(label, &QAction::triggered, this, [this, path]() {
+		const QString name = askSection(tr("Rename section"), path);
+		if (!name.isEmpty())
+			ConnectionTable::renameSection(m_project, path, name);
+	});
+	QAction *remove = menu->addAction(QET::Icons::FolderDelete, tr("Delete section"));
+	remove->setStatusTip(tr("Its components go to the section holding it"));
+	connect(remove, &QAction::triggered, this, [this, path]() {
+		ConnectionTable::removeSection(m_project, path);
+	});
+}
+
+/**
+	@brief ConnectionTableDockWidget::dropOn
+	The row @p dragged dropped on @p target: a component goes to the
+	section of the target, or out of any when dropped on empty space
+*/
+void ConnectionTableDockWidget::dropOn(QTreeWidgetItem *dragged, QTreeWidgetItem *target)
+{
+	if (!m_project || !dragged)
+		return;
+	const auto row = m_rows.constFind(dragged);
+	if (row == m_rows.constEnd() || !row.value().pin.isEmpty()
+		|| m_project->logicalModel().indexOfPotential(row.value().device) >= 0)
+		return;
+		//The section of the target: itself, or the one holding it
+	QString section;
+	const QString prefix = QStringLiteral("section:");
+	for (QTreeWidgetItem *item = target; item; item = item->parent()) {
+		const QString key = m_groups.value(item);
+		if (key.startsWith(prefix)) {
+			section = key.mid(prefix.size());
+			break;
+		}
+	}
+	ConnectionTable::setDeviceSection(m_project, row.value().device, section);
 }
 
 /**

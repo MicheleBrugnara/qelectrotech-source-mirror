@@ -46,7 +46,9 @@ class tst_logicalmodel : public QObject
 		coil.description = QStringLiteral("Pump");
 		coil.pins = QStringList{QStringLiteral("A1"), QStringLiteral("A2")};
 		coil.placed = QUuid::createUuid();
+		coil.section = QStringLiteral("Panel/Supply");
 		model.devices << plc << coil;
+		model.sections << QStringLiteral("Panel") << QStringLiteral("Panel/Supply");
 		model.connect({plc.uuid, QStringLiteral("Q0.0")}, {coil.uuid, QStringLiteral("A1")});
 		return model;
 	}

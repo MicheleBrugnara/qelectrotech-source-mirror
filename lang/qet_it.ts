@@ -29192,6 +29192,26 @@ Come vuoi posizionarle?</translation>
         <source>Delete the potential %1</source>
         <translation type="unfinished">Elimina il potenziale %1</translation>
     </message>
+    <message>
+        <source>Add the section %1</source>
+        <translation type="unfinished">Aggiungi la sezione %1</translation>
+    </message>
+    <message>
+        <source>Move %1 to %2</source>
+        <translation type="unfinished">Sposta %1 in %2</translation>
+    </message>
+    <message>
+        <source>no section</source>
+        <translation type="unfinished">nessuna sezione</translation>
+    </message>
+    <message>
+        <source>Rename the section %1</source>
+        <translation type="unfinished">Rinomina la sezione %1</translation>
+    </message>
+    <message>
+        <source>Delete the section %1</source>
+        <translation type="unfinished">Elimina la sezione %1</translation>
+    </message>
     <message numerus="yes">
         <location filename="../sources/replacesymbols.cpp" line="174"/>
         <source>Replace %n symbol(s)</source>
@@ -38300,6 +38320,54 @@ si possono utilizzare le seguenti variabili:
     <message>
         <source>Add another like this</source>
         <translation type="unfinished">Aggiungi un altro uguale</translation>
+    </message>
+    <message>
+        <source>Potentials</source>
+        <translation type="unfinished">Potenziali</translation>
+    </message>
+    <message>
+        <source>Other symbols on the folios</source>
+        <translation type="unfinished">Altri simboli nelle pagine</translation>
+    </message>
+    <message>
+        <source>Move to section</source>
+        <translation type="unfinished">Sposta nella sezione</translation>
+    </message>
+    <message>
+        <source>New section...</source>
+        <translation type="unfinished">Nuova sezione...</translation>
+    </message>
+    <message>
+        <source>New section</source>
+        <translation type="unfinished">Nuova sezione</translation>
+    </message>
+    <message>
+        <source>No section</source>
+        <translation type="unfinished">Nessuna sezione</translation>
+    </message>
+    <message>
+        <source>Name of the section; a / puts it in another, as Panel/Supply:</source>
+        <translation type="unfinished">Nome della sezione; con / la metti dentro un'altra, es. Quadro/Alimentazione:</translation>
+    </message>
+    <message>
+        <source>New section in %1...</source>
+        <translation type="unfinished">Nuova sezione in %1...</translation>
+    </message>
+    <message>
+        <source>Rename section...</source>
+        <translation type="unfinished">Rinomina sezione...</translation>
+    </message>
+    <message>
+        <source>Rename section</source>
+        <translation type="unfinished">Rinomina sezione</translation>
+    </message>
+    <message>
+        <source>Delete section</source>
+        <translation type="unfinished">Elimina sezione</translation>
+    </message>
+    <message>
+        <source>Its components go to the section holding it</source>
+        <translation type="unfinished">I suoi componenti passano alla sezione che la contiene</translation>
     </message>
 </context>
 <context>

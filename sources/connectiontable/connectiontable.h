@@ -93,6 +93,11 @@ namespace ConnectionTable
 							QString *error = nullptr);
 	bool renamePotential(QETProject *project, const QUuid &potential, const QString &name);
 	bool removePotential(QETProject *project, const QUuid &potential);
+	QString normalizedSection(const QString &section);
+	bool addSection(QETProject *project, const QString &section);
+	bool setDeviceSection(QETProject *project, const QUuid &device, const QString &section);
+	bool renameSection(QETProject *project, const QString &from, const QString &to);
+	bool removeSection(QETProject *project, const QString &section);
 	bool setDevicePins(QETProject *project, const QUuid &device, const QStringList &pins);
 
 	DiagramEventAddElement *beginPlacing(QETProject *project, const QUuid &device,

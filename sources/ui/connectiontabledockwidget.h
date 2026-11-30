@@ -25,6 +25,7 @@
 #include <QHash>
 #include <QList>
 #include <QPointer>
+#include <QSet>
 #include <QUuid>
 
 #include <functional>
@@ -123,6 +124,10 @@ class ConnectionTableDockWidget : public QDockWidget
 		void renameDevice(const QUuid &device);
 		void editPins(const QUuid &device);
 		void connectToPotential(const LogicalModel::End &end);
+		QStringList sectionPaths() const;
+		QString askSection(const QString &title, const QString &proposed);
+		void fillSectionMenu(QMenu *menu, QTreeWidgetItem *item);
+		void dropOn(QTreeWidgetItem *dragged, QTreeWidgetItem *target);
 		void connectTo(const LogicalModel::End &end);
 		void rename(Terminal *terminal, const QString &proposed);
 		void tell(const QString &text);
@@ -134,6 +139,10 @@ class ConnectionTableDockWidget : public QDockWidget
 		QTreeWidget *m_tree = nullptr;
 		QTimer *m_reload_timer = nullptr;
 		QHash<QTreeWidgetItem *, Row> m_rows;
+			/// The rows of sections and groups, by key ("section:Panel")
+		QHash<QTreeWidgetItem *, QString> m_groups;
+			/// The keys of the sections and groups closed
+		QSet<QString> m_collapsed;
 			/// "Search in the collections", when nothing matches
 		QTreeWidgetItem *m_library_item = nullptr;
 		QList<QMetaObject::Connection> m_connections;
