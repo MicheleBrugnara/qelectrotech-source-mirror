@@ -1,0 +1,28 @@
+<definition version="0.100.0" type="element" link_type="simple" width="170" height="120" hotspot_x="30" hotspot_y="60">
+    <uuid uuid="{2bbd4b0c-8a32-44f0-98da-3f3fc12cc0fa}"/>
+    <names>
+        <name lang="en">Triboelectric dust probe, contact output</name>
+        <name lang="it">Sonda triboelettrica (tribo) per polveri, uscita a contatto</name>
+    </names>
+    <elementInformations/>
+    <informations>Generic symbol, not taken from a manufacturer data sheet: check the terminal numbers of the real device.</informations>
+    <description>
+        <rect x="-20" y="-40" width="150" height="80" rx="0" ry="0" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <line x1="0" y1="-50" x2="0" y2="-12" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <rect x="-6" y="-12" width="12" height="24" rx="0" ry="0" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <line x1="0" y1="12" x2="0" y2="50" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="-17" y="-39" z="2" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{6c61aabf-2fae-4cd8-9ea0-c1c0d2485507}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>L+</text></dynamic_text>
+        <dynamic_text x="-17" y="27" z="3" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{f360c534-ef2d-450d-b1f2-232117e71f14}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>M</text></dynamic_text>
+        <line x1="110" y1="-50" x2="110" y2="-8" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <line x1="110" y1="8" x2="110" y2="50" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <line x1="110" y1="8" x2="103" y2="-9" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="94" y="-39" z="4" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{11751f73-09c4-4ebb-b166-f4024ede4790}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>13</text></dynamic_text>
+        <dynamic_text x="94" y="27" z="5" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{4cc6f337-9b37-4041-bddc-6951645a2ce9}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>14</text></dynamic_text>
+        <dynamic_text x="14" y="-14" z="6" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{d88c24f5-410f-4b72-92d6-f5af38e96ddc}" font="Liberation Sans,8,-1,5,0,0,0,0,0,0,Regular"><text>TRIBO</text></dynamic_text>
+        <dynamic_text x="14" y="4" z="7" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="ElementInfo" uuid="{32e821ec-f759-4672-b143-42cea3d237ce}" font="Liberation Sans,7,-1,5,0,0,0,0,0,0,Regular"><text></text><info_name>label</info_name></dynamic_text>
+        <terminal uuid="{6c4cc788-68f8-44e4-be76-e27e2f149bda}" name="L+" x="0" y="-50" orientation="n" type="Generic"/>
+        <terminal uuid="{34f43230-86f8-4ff0-9205-252ef4682d32}" name="M" x="0" y="50" orientation="s" type="Generic"/>
+        <terminal uuid="{6b343bb4-121c-4744-9c2c-37b5b8ebc7ba}" name="13" x="110" y="-50" orientation="n" type="Generic"/>
+        <terminal uuid="{5155ec7b-f83e-4dd1-a786-8601fbad3ec6}" name="14" x="110" y="50" orientation="s" type="Generic"/>
+    </description>
+</definition>
