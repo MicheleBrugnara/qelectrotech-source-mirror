@@ -1,0 +1,108 @@
+<definition version="0.100.0" type="element" link_type="simple" width="380" height="140" hotspot_x="30" hotspot_y="70">
+    <uuid uuid="{c93e3630-9832-4a89-a229-f759cf156984}"/>
+    <names>
+        <name lang="en">CPU 1212C DC/DC/DC 6ES7 212-1AE40-0XB0 (wiring, named terminals)</name>
+        <name lang="it">CPU 1212C DC/DC/DC 6ES7 212-1AE40-0XB0 (schema, morsetti nominati)</name>
+        <name lang="fr">CPU 1212C DC/DC/DC 6ES7 212-1AE40-0XB0 (schéma, bornes nommées)</name>
+        <name lang="de">CPU 1212C DC/DC/DC 6ES7 212-1AE40-0XB0 (Schaltplan, Klemmen benannt)</name>
+    </names>
+    <elementInformations>
+        <elementInformation show="1" name="manufacturer">Siemens</elementInformation>
+        <elementInformation show="1" name="manufacturer_reference">6ES7212-1AE40-0XB0</elementInformation>
+        <elementInformation show="1" name="designation">SIMATIC S7-1200 CPU 1212C DC/DC/DC</elementInformation>
+    </elementInformations>
+    <informations>S7-1200 CPU 1212C DC/DC/DC: 8 DI (I0.0-I0.7), 6 DQ (Q0.0-Q0.5), 2 AI. Terminal set taken from the CPU 1214C DC/DC/DC symbols of this collection, reduced to the 1212C channel count; the Siemens connector pin table could not be read online. Check against the S7-1200 system manual, appendix A, CPU 1212C wiring diagrams.</informations>
+    <description>
+        <rect x="-20" y="-50" width="360" height="100" rx="0" ry="0" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <line x1="0" y1="-60" x2="0" y2="-50" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="-9" y="-49" z="2" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{0731aa7c-f38b-4bb8-bbf0-787c342e96aa}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>L+</text></dynamic_text>
+        <line x1="20" y1="-60" x2="20" y2="-50" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="11" y="-49" z="3" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{08fcc271-9725-409f-a9d9-7cd750c617e3}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>M</text></dynamic_text>
+        <line x1="40" y1="-60" x2="40" y2="-50" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="31" y="-49" z="4" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{afb4ddbb-c6f5-4d7a-9b87-30cb1432cfeb}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>PE</text></dynamic_text>
+        <line x1="60" y1="-60" x2="60" y2="-50" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="51" y="-49" z="5" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{d7db4bea-ca52-419f-b4dd-93c2ccd60e20}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>L+</text></dynamic_text>
+        <line x1="80" y1="-60" x2="80" y2="-50" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="71" y="-49" z="6" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{c33c1373-c2fd-43ab-ae66-6aa9bf2de54f}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>M</text></dynamic_text>
+        <line x1="100" y1="-60" x2="100" y2="-50" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="91" y="-49" z="7" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{58ae5fc3-a615-41a4-9855-68ef038731bc}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>1M</text></dynamic_text>
+        <line x1="120" y1="-60" x2="120" y2="-50" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="111" y="-49" z="8" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{3867c116-a785-4468-b66d-290d931b8218}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>I0.0</text></dynamic_text>
+        <line x1="140" y1="-60" x2="140" y2="-50" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="131" y="-49" z="9" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{8806e60c-70a8-445f-9d3c-a2b4781105d6}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>I0.1</text></dynamic_text>
+        <line x1="160" y1="-60" x2="160" y2="-50" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="151" y="-49" z="10" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{635e1c4d-3105-4b89-817a-964f1fb0542b}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>I0.2</text></dynamic_text>
+        <line x1="180" y1="-60" x2="180" y2="-50" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="171" y="-49" z="11" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{6a789819-74f3-4a8f-9ee3-ad24dd023e37}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>I0.3</text></dynamic_text>
+        <line x1="200" y1="-60" x2="200" y2="-50" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="191" y="-49" z="12" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{1bdd86ae-c7d4-4e56-b64f-2da689ed8ab7}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>I0.4</text></dynamic_text>
+        <line x1="220" y1="-60" x2="220" y2="-50" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="211" y="-49" z="13" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{2267f590-0fb7-43aa-914b-ab816eb183f2}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>I0.5</text></dynamic_text>
+        <line x1="240" y1="-60" x2="240" y2="-50" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="231" y="-49" z="14" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{7334b37f-cf94-4636-a93b-3df4e32ce958}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>I0.6</text></dynamic_text>
+        <line x1="260" y1="-60" x2="260" y2="-50" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="251" y="-49" z="15" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{378f5f63-483c-4159-9e86-4de25705dba1}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>I0.7</text></dynamic_text>
+        <line x1="280" y1="-60" x2="280" y2="-50" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="271" y="-49" z="16" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{47a41175-610e-4b26-b7bd-550b46bf01e1}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>2M</text></dynamic_text>
+        <line x1="300" y1="-60" x2="300" y2="-50" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="291" y="-49" z="17" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{5624a550-e462-478f-8bbd-59c873e30d92}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>AI0</text></dynamic_text>
+        <line x1="320" y1="-60" x2="320" y2="-50" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="311" y="-49" z="18" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{57f81cd1-8d0a-47a9-9e52-339c4264d70e}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>AI1</text></dynamic_text>
+        <line x1="120" y1="50" x2="120" y2="60" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="111" y="37" z="19" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{d1d0b9ec-f098-4f87-99b0-ac39ec0f63fe}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>3L+</text></dynamic_text>
+        <line x1="140" y1="50" x2="140" y2="60" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="131" y="37" z="20" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{fd182f5e-851f-4cea-8112-910ce66d8369}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>3M</text></dynamic_text>
+        <line x1="160" y1="50" x2="160" y2="60" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="151" y="37" z="21" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{cea5782f-8060-4906-87cb-5c89e75296bc}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>Q0.0</text></dynamic_text>
+        <line x1="180" y1="50" x2="180" y2="60" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="171" y="37" z="22" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{5f96f473-6763-4e98-a002-de7d29e841b5}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>Q0.1</text></dynamic_text>
+        <line x1="200" y1="50" x2="200" y2="60" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="191" y="37" z="23" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{86ce70a9-d7a1-4fef-a74c-97c8b4c93d96}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>Q0.2</text></dynamic_text>
+        <line x1="220" y1="50" x2="220" y2="60" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="211" y="37" z="24" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{ed035951-d0c4-4e1d-b752-6dd773af192a}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>Q0.3</text></dynamic_text>
+        <line x1="240" y1="50" x2="240" y2="60" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="231" y="37" z="25" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{5383f178-4ac3-4d12-8cc1-ef43fa3efc0a}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>Q0.4</text></dynamic_text>
+        <line x1="260" y1="50" x2="260" y2="60" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="251" y="37" z="26" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{b348db23-6196-46ef-8de0-580759efda37}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>Q0.5</text></dynamic_text>
+        <line x1="-8" y1="-37" x2="48" y2="-37" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="2.599999999999998" y="-37" z="27" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{95e57ac8-9dd1-497b-b87e-61e62d63fd40}" font="Liberation Sans,5,-1,5,0,0,0,0,0,0,Regular"><text>24 V DC</text></dynamic_text>
+        <line x1="52" y1="-37" x2="88" y2="-37" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="46.0" y="-37" z="28" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{1b845c19-3532-46d0-a251-30f49116293a}" font="Liberation Sans,5,-1,5,0,0,0,0,0,0,Regular"><text>SENSOR OUT</text></dynamic_text>
+        <line x1="112" y1="-37" x2="268" y2="-37" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="139.6" y="-37" z="29" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{ffd80482-6a17-4630-a597-923fd5a1d733}" font="Liberation Sans,5,-1,5,0,0,0,0,0,0,Regular"><text>DI a  (24 V DC inputs)</text></dynamic_text>
+        <line x1="292" y1="-37" x2="328" y2="-37" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="288.2" y="-37" z="30" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{e1621f2a-21ca-43c8-b79b-ae02caae62a2}" font="Liberation Sans,5,-1,5,0,0,0,0,0,0,Regular"><text>AI 0-10 V</text></dynamic_text>
+        <line x1="112" y1="35" x2="148" y2="35" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="112.6" y="22" z="31" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{0bd2010a-6d4d-4fda-ac62-d6613e1ca183}" font="Liberation Sans,5,-1,5,0,0,0,0,0,0,Regular"><text>24 V DC</text></dynamic_text>
+        <line x1="152" y1="35" x2="268" y2="35" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="157.4" y="22" z="32" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{b028ae11-62be-48cd-bac0-9d0c8e6a279f}" font="Liberation Sans,5,-1,5,0,0,0,0,0,0,Regular"><text>DQ a  (24 V DC outputs)</text></dynamic_text>
+        <dynamic_text x="-14" y="-18" z="33" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{10e03bfb-30b2-49de-ac7b-2b086820dc9e}" font="Liberation Sans,8,-1,5,0,0,0,0,0,0,Regular"><text>SIEMENS  S7-1200  CPU 1212C  DC/DC/DC</text></dynamic_text>
+        <dynamic_text x="-14" y="-3" z="34" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{f5710642-c944-446b-9695-900023e574fa}" font="Liberation Sans,7,-1,5,0,0,0,0,0,0,Regular"><text>6ES7 212-1AE40-0XB0</text></dynamic_text>
+        <dynamic_text x="-14" y="10" z="35" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="ElementInfo" uuid="{801971b5-43df-4b83-afee-26a69ce59713}" font="Liberation Sans,7,-1,5,0,0,0,0,0,0,Regular"><text></text><info_name>label</info_name></dynamic_text>
+        <terminal uuid="{31070657-2ab6-43b2-9450-93a5a114eba2}" name="L+" x="0" y="-60" orientation="n" type="Generic"/>
+        <terminal uuid="{29d7b3fb-2224-49ef-bade-e4fa498c49d5}" name="M" x="20" y="-60" orientation="n" type="Generic"/>
+        <terminal uuid="{93e016d7-f9a9-46cd-93f8-302d6d5552c0}" name="PE" x="40" y="-60" orientation="n" type="Generic"/>
+        <terminal uuid="{1c6925be-2b6f-4466-8076-d7577df93423}" name="L+ (sensor)" x="60" y="-60" orientation="n" type="Generic"/>
+        <terminal uuid="{0e6f54cb-c2c9-439d-8405-cc3b677391d0}" name="M (sensor)" x="80" y="-60" orientation="n" type="Generic"/>
+        <terminal uuid="{f0c33376-91fa-40ac-b903-fe51adbe28a8}" name="1M" x="100" y="-60" orientation="n" type="Generic"/>
+        <terminal uuid="{13e2720f-0634-44b2-a95d-3bdab7624f94}" name="I0.0" x="120" y="-60" orientation="n" type="Generic"/>
+        <terminal uuid="{6c6ffb0d-0578-4722-84d5-61d60a11c206}" name="I0.1" x="140" y="-60" orientation="n" type="Generic"/>
+        <terminal uuid="{be5a9718-d099-43f0-9d7f-1580cef98440}" name="I0.2" x="160" y="-60" orientation="n" type="Generic"/>
+        <terminal uuid="{7117356d-9a35-40f8-bc67-2a7e9e3ffd3c}" name="I0.3" x="180" y="-60" orientation="n" type="Generic"/>
+        <terminal uuid="{6e8b5d21-be3a-48d8-8f1e-1a9cfd6da625}" name="I0.4" x="200" y="-60" orientation="n" type="Generic"/>
+        <terminal uuid="{38d671e8-f1f9-4465-b9a5-a10ffbe44293}" name="I0.5" x="220" y="-60" orientation="n" type="Generic"/>
+        <terminal uuid="{cb53603c-aae6-4886-841e-f156f85a4e89}" name="I0.6" x="240" y="-60" orientation="n" type="Generic"/>
+        <terminal uuid="{2b6f9395-9c45-4cb5-bb6a-403dbc4060c2}" name="I0.7" x="260" y="-60" orientation="n" type="Generic"/>
+        <terminal uuid="{a7a192fb-b55d-46de-a73e-d64585f9e4db}" name="2M" x="280" y="-60" orientation="n" type="Generic"/>
+        <terminal uuid="{bf777b49-60a5-4873-a019-a4ed8d1dac77}" name="AI0" x="300" y="-60" orientation="n" type="Generic"/>
+        <terminal uuid="{ea5f4ff0-dfd1-4a2d-a6ff-214a4d064224}" name="AI1" x="320" y="-60" orientation="n" type="Generic"/>
+        <terminal uuid="{bec406ac-5ab4-43e4-9836-6b5bc450aea3}" name="3L+" x="120" y="60" orientation="s" type="Generic"/>
+        <terminal uuid="{563b878f-33a2-42e1-8d0b-4591c20f2870}" name="3M" x="140" y="60" orientation="s" type="Generic"/>
+        <terminal uuid="{3a4597d9-b12b-4dad-8535-1294678986fc}" name="Q0.0" x="160" y="60" orientation="s" type="Generic"/>
+        <terminal uuid="{438d77c4-e40c-4944-aca0-28efb9b6b577}" name="Q0.1" x="180" y="60" orientation="s" type="Generic"/>
+        <terminal uuid="{786ed891-ed2c-4bf0-980c-ae5966c23d53}" name="Q0.2" x="200" y="60" orientation="s" type="Generic"/>
+        <terminal uuid="{83ec70bd-f8d2-4f9a-9307-72d5c5bf414b}" name="Q0.3" x="220" y="60" orientation="s" type="Generic"/>
+        <terminal uuid="{e0c6d15f-8cce-4690-bafc-dace3288db85}" name="Q0.4" x="240" y="60" orientation="s" type="Generic"/>
+        <terminal uuid="{a439e532-af4d-4b10-bfa3-cbb52a2e4788}" name="Q0.5" x="260" y="60" orientation="s" type="Generic"/>
+    </description>
+</definition>
