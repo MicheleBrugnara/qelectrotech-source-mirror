@@ -1,0 +1,75 @@
+<definition version="0.100.0" type="element" link_type="simple" width="300" height="120" hotspot_x="30" hotspot_y="60">
+    <uuid uuid="{43d66c47-fb92-4137-ab36-8d41d8d9e304}"/>
+    <names>
+        <name lang="en">CS AR-08 safety module (2 NO)</name>
+        <name lang="it">CS AR-08 modulo di sicurezza (2 NO)</name>
+        <name lang="fr">CS AR-08 module de sécurité (2 NO)</name>
+        <name lang="de">CS AR-08 Sicherheitsmodul (2 NO)</name>
+    </names>
+    <elementInformations>
+        <elementInformation show="1" name="manufacturer">Pizzato Elettrica</elementInformation>
+        <elementInformation show="1" name="manufacturer_reference">CS AR-08V024</elementInformation>
+        <elementInformation show="1" name="designation">CS AR-08 safety module (2 NO)</elementInformation>
+    </elementInformations>
+    <informations>Pizzato Elettrica CS AR-08, emergency stop / guard monitoring, up to cat. 4, PL e, SIL CL 3. CH1 = S11-S12, CH2 = S21-S22. Start button on S33-S34 (automatic start: link S33-S34). Monitored start: remove the link S22-S35. Terminal names from the Pizzato general catalogue; the symbol does not show the terminal position on the housing. Always check the wiring against the operating instructions of the exact article.</informations>
+    <description>
+        <rect x="-20" y="-40" width="275" height="80" rx="0" ry="0" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <line x1="0" y1="-50" x2="0" y2="-12" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <rect x="-6" y="-12" width="12" height="24" rx="0" ry="0" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <line x1="0" y1="12" x2="0" y2="50" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="-17" y="-39" z="2" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{9a59c17e-2282-4eb4-91ac-60e431a2556e}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>A1</text></dynamic_text>
+        <dynamic_text x="-17" y="27" z="3" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{8dca2879-04de-46cb-a7e9-786c57985062}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>A2</text></dynamic_text>
+        <line x1="20" y1="-50" x2="20" y2="-40" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="12" y="-39" z="4" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{8a099cc7-2e6c-4d30-9ae6-b6572ba20f27}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>S11</text></dynamic_text>
+        <line x1="40" y1="-50" x2="40" y2="-40" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="32" y="-39" z="5" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{15c0d2d2-1930-48a8-901d-16f6c83d011a}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>S12</text></dynamic_text>
+        <line x1="60" y1="-50" x2="60" y2="-40" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="52" y="-39" z="6" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{6f304d70-e116-4cd5-900c-fcc1bffaf358}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>S21</text></dynamic_text>
+        <line x1="80" y1="-50" x2="80" y2="-40" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="72" y="-39" z="7" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{e864ce65-66fd-44da-b88d-99e397c8243f}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>S22</text></dynamic_text>
+        <line x1="100" y1="-50" x2="100" y2="-40" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="92" y="-39" z="8" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{56cef586-5dd8-420e-adc9-0e4ba8c08666}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>S31</text></dynamic_text>
+        <line x1="120" y1="-50" x2="120" y2="-40" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="112" y="-39" z="9" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{517a0c15-1dd9-4dda-b682-0fdd01f5ad59}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>S33</text></dynamic_text>
+        <line x1="140" y1="-50" x2="140" y2="-40" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="132" y="-39" z="10" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{1f961e30-6575-4863-a622-5a0b51f72d92}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>S34</text></dynamic_text>
+        <line x1="160" y1="-50" x2="160" y2="-40" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="152" y="-39" z="11" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{5470072b-99ff-473c-a649-1330ff8f86a3}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>S35</text></dynamic_text>
+        <line x1="180" y1="-50" x2="180" y2="-40" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="172" y="-39" z="12" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{ededbdb9-ce33-4a04-97e0-b4d388057f53}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>S52</text></dynamic_text>
+        <line x1="13" y1="-27" x2="47" y2="-27" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="21.4" y="-27" z="13" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{f52ce9ea-e14a-4a82-8fc5-6c4d0aadfbbb}" font="Liberation Sans,5,-1,5,0,0,0,0,0,0,Regular"><text>CH1</text></dynamic_text>
+        <line x1="53" y1="-27" x2="87" y2="-27" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="61.4" y="-27" z="14" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{69adc772-d0ec-404f-b830-885a86b9b49e}" font="Liberation Sans,5,-1,5,0,0,0,0,0,0,Regular"><text>CH2</text></dynamic_text>
+        <line x1="113" y1="-27" x2="147" y2="-27" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="117.0" y="-27" z="15" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{59520b5a-a836-4c72-a964-ac63c1723e9c}" font="Liberation Sans,5,-1,5,0,0,0,0,0,0,Regular"><text>START</text></dynamic_text>
+        <dynamic_text x="14" y="-12" z="16" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{4b7c2595-6f08-4c3b-aece-ac8212cf0b71}" font="Liberation Sans,8,-1,5,0,0,0,0,0,0,Regular"><text>PIZZATO CS AR-08</text></dynamic_text>
+        <dynamic_text x="14" y="3" z="17" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{ecda3fdd-f3b6-4271-b963-33c25f2325df}" font="Liberation Sans,5,-1,5,0,0,0,0,0,0,Regular"><text>START S33-S34  |  monitored: no link S22-S35</text></dynamic_text>
+        <dynamic_text x="14" y="14" z="18" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="ElementInfo" uuid="{0596c8e5-af84-49ec-bc03-7ec6a1c7707a}" font="Liberation Sans,7,-1,5,0,0,0,0,0,0,Regular"><text></text><info_name>label</info_name></dynamic_text>
+        <line x1="220" y1="-50" x2="220" y2="-8" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <line x1="220" y1="8" x2="220" y2="50" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <line x1="220" y1="8" x2="213" y2="-9" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="204" y="-39" z="19" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{148a65d4-a351-4a5e-8ea2-a6d44d9655b6}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>13</text></dynamic_text>
+        <dynamic_text x="204" y="27" z="20" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{5e5731a2-be7c-439b-bcfd-9d9d71a7e78b}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>14</text></dynamic_text>
+        <line x1="240" y1="-50" x2="240" y2="-8" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <line x1="240" y1="8" x2="240" y2="50" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <line x1="240" y1="8" x2="233" y2="-9" end1="none" end2="none" length1="1.5" length2="1.5" style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"/>
+        <dynamic_text x="224" y="-39" z="21" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{6ca23018-ae77-4a5c-a9cc-6a11a6ded77d}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>23</text></dynamic_text>
+        <dynamic_text x="224" y="27" z="22" text_width="-1" Halignment="AlignLeft" Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="true" text_from="UserText" uuid="{cf617d72-140b-4cdb-b5e6-6d0f92d30160}" font="Liberation Sans,6,-1,5,0,0,0,0,0,0,Regular"><text>24</text></dynamic_text>
+        <terminal uuid="{76c5b49d-f366-4d03-8e64-0abad132c2e2}" name="A1" x="0" y="-50" orientation="n" type="Generic"/>
+        <terminal uuid="{bda05b5d-36db-4180-a184-d5835d6d463f}" name="A2" x="0" y="50" orientation="s" type="Generic"/>
+        <terminal uuid="{9921781f-9ea6-48bf-a92d-d1891f1c4e29}" name="S11" x="20" y="-50" orientation="n" type="Generic"/>
+        <terminal uuid="{c819c964-91f6-4cd8-ab83-df9ab639aa12}" name="S12" x="40" y="-50" orientation="n" type="Generic"/>
+        <terminal uuid="{083ecd11-6e72-4c02-981d-f29e9916f1dd}" name="S21" x="60" y="-50" orientation="n" type="Generic"/>
+        <terminal uuid="{efe93f7a-e75a-4abc-b949-cb82fe9ce0b3}" name="S22" x="80" y="-50" orientation="n" type="Generic"/>
+        <terminal uuid="{f6c9aa4d-7a96-41e0-a583-9b1a6edb5974}" name="S31" x="100" y="-50" orientation="n" type="Generic"/>
+        <terminal uuid="{7b744d9d-76a5-4085-980d-89175cefa78d}" name="S33" x="120" y="-50" orientation="n" type="Generic"/>
+        <terminal uuid="{5639ff6d-9179-4bfd-80bd-339454ec7b45}" name="S34" x="140" y="-50" orientation="n" type="Generic"/>
+        <terminal uuid="{e27846eb-92b0-4037-b832-4278fd3901fe}" name="S35" x="160" y="-50" orientation="n" type="Generic"/>
+        <terminal uuid="{de577073-214e-406f-b9ad-d08dcc22e9e4}" name="S52" x="180" y="-50" orientation="n" type="Generic"/>
+        <terminal uuid="{e2724e6f-abbd-4f2c-b21c-f1444d61d167}" name="13" x="220" y="-50" orientation="n" type="Generic"/>
+        <terminal uuid="{87963ccf-1de8-4fdd-8745-6a2295877743}" name="14" x="220" y="50" orientation="s" type="Generic"/>
+        <terminal uuid="{e2a6615c-568e-4534-8422-026d25b72a33}" name="23" x="240" y="-50" orientation="n" type="Generic"/>
+        <terminal uuid="{60e9e49f-250c-49db-97d5-2a7e11544244}" name="24" x="240" y="50" orientation="s" type="Generic"/>
+    </description>
+</definition>
