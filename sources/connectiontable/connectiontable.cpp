@@ -36,6 +36,7 @@
 #include <undocommand/setterminallabelcommand.h>
 #include <utils/conductorcreator.h>
 
+#include <QLineF>
 #include <QMap>
 #include <QObject>
 #include <QUndoCommand>
@@ -1069,6 +1070,53 @@ namespace ConnectionTable
 		new SetLogicalModelCommand(project, before, after, QString(), undo);
 		project->undoStack()->push(undo);
 		return drawn;
+	}
+
+	QString wireText(QETProject *project, Conductor *wire)
+	{
+		if (!project || !wire)
+			return QString();
+		QStringList ends;
+		for (Terminal *terminal : {wire->terminal1, wire->terminal2})
+			if (terminal && terminal->parentElement())
+				ends << pinText(terminal, pinNames(terminal->parentElement()).value(terminal));
+		const QString number = wire->properties().text.trimmed();
+		const int folio = wire->diagram() ? wire->diagram()->folioIndex() + 1 : 0;
+		return number.isEmpty()
+			? QObject::tr("Wire %1, folio %2").arg(ends.join(QStringLiteral(" - ")))
+				  .arg(folio)
+			: QObject::tr("Wire %1 (%2), folio %3").arg(number,
+														ends.join(QStringLiteral(" - ")))
+				  .arg(folio);
+	}
+
+	bool connectToWire(QETProject *project, const End &end, Conductor *wire,
+					   QString *error)
+	{
+		if (!project || !wire || !wire->terminal1 || !wire->terminal2) {
+			fail(error, QObject::tr("Choose a wire."));
+			return false;
+		}
+		Terminal *mine = terminalOf(project, end);
+			//On the folio of the wire: a branch from its nearest end
+		if (mine && mine->diagram() == wire->diagram()) {
+			const QPointF at = mine->dockConductor();
+			const qreal d1 = QLineF(at, wire->terminal1->dockConductor()).length();
+			const qreal d2 = QLineF(at, wire->terminal2->dockConductor()).length();
+			Terminal *nearest = d1 <= d2 ? wire->terminal1 : wire->terminal2;
+			if (!nearest->hasRoomForWire())
+				nearest = nearest == wire->terminal1 ? wire->terminal2 : wire->terminal1;
+			return connect(mine, nearest, error);
+		}
+			//Elsewhere: connected to a named end of it, drawn later
+		for (Terminal *terminal : {wire->terminal1, wire->terminal2}) {
+			const End other = endOf(project, terminal);
+			if (!other.device.isNull() && !other.pin.isEmpty())
+				return connectEnds(project, end, other, error);
+		}
+		fail(error, QObject::tr("The ends of this wire have no terminal name: "
+								"rename one to connect to it from another folio."));
+		return false;
 	}
 
 	/**
