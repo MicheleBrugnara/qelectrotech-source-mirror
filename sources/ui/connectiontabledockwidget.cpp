@@ -924,6 +924,10 @@ void ConnectionTableDockWidget::onContextMenu(const QPoint &pos)
 		connect(supply, &QAction::triggered, this, [this, end]() {
 			connectToPotential(end);
 		});
+		QAction *to_wire = menu.addAction(QET::Icons::Conductor, tr("Connect to a wire..."));
+		connect(to_wire, &QAction::triggered, this, [this, end]() {
+			connectToWire(end);
+		});
 		const auto connections = m_project->logicalModel().connectionsOf(end);
 		if (!connections.isEmpty()) {
 			QMenu *undo = menu.addMenu(tr("Disconnect"));
@@ -1612,6 +1616,53 @@ void ConnectionTableDockWidget::connectToPotential(const LogicalModel::End &end)
 	} else {
 		reload();
 	}
+}
+
+/**
+	@brief ConnectionTableDockWidget::connectToWire
+	Ask which wire drawn to connect @p end to, the ones of its folio
+	first
+*/
+void ConnectionTableDockWidget::connectToWire(const LogicalModel::End &end)
+{
+	if (!m_project)
+		return;
+	Terminal *mine = ConnectionTable::terminalOf(m_project, end);
+	Diagram *here = mine ? mine->diagram() : currentFolio();
+	QList<QPointer<Conductor>> wires;
+	for (Diagram *diagram : m_project->diagrams())
+		for (Conductor *wire : diagram->conductors())
+			if (!mine || !mine->conductors().contains(wire))
+				wires << wire;
+	std::stable_sort(wires.begin(), wires.end(),
+					 [here](const QPointer<Conductor> &a, const QPointer<Conductor> &b) {
+		return (a->diagram() == here) > (b->diagram() == here);
+	});
+	if (wires.isEmpty()) {
+		tell(tr("No wire is drawn yet."));
+		return;
+	}
+	QStringList names;
+	for (const auto &wire : std::as_const(wires)) {
+		QString name = ConnectionTable::wireText(m_project, wire);
+			//Two wires named alike stay apart
+		if (names.contains(name))
+			name += QStringLiteral(" [%1]").arg(names.size() + 1);
+		names << name;
+	}
+	bool ok = false;
+	const QString chosen = QInputDialog::getItem(
+				this, tr("Connect to a wire"),
+				tr("Connect %1 to the wire:").arg(ConnectionTable::endText(m_project, end)),
+				names, 0, false, &ok);
+	const int index = names.indexOf(chosen);
+	if (!ok || index < 0 || !wires.at(index))
+		return;
+	QString error;
+	if (!ConnectionTable::connectToWire(m_project, end, wires.at(index), &error))
+		tell(error);
+	else
+		reload();
 }
 
 void ConnectionTableDockWidget::renameDevice(const QUuid &device)

@@ -612,6 +612,34 @@ class tst_connectiontable : public QObject
 			QCOMPARE(project.logicalModel().connections.size(), 1);
 		}
 
+		void aTerminalIsConnectedToAWire()
+		{
+			QETProject project;
+			Diagram *folio = project.addNewDiagram();
+			defineAll(&project);
+			Element *k1 = place(folio, QStringLiteral("coil"), QPointF(100, 100), QStringLiteral("K1"));
+			Element *k2 = place(folio, QStringLiteral("coil"), QPointF(300, 100), QStringLiteral("K2"));
+			Element *k3 = place(folio, QStringLiteral("coil"), QPointF(320, 300), QStringLiteral("K3"));
+			QVERIFY(ConnectionTable::connect(pin(k1, QStringLiteral("A2")),
+											 pin(k2, QStringLiteral("A2"))));
+			Conductor *wire = pin(k1, QStringLiteral("A2"))->conductors().first();
+			QVERIFY(ConnectionTable::wireText(&project, wire).contains(QStringLiteral("K1:A2")));
+
+				//On its folio: wired to its nearest end, K2:A2
+			QString error;
+			QVERIFY2(ConnectionTable::connectToWire(
+						 &project, ConnectionTable::endOf(&project, pin(k3, QStringLiteral("A1"))),
+						 wire, &error), qPrintable(error));
+			QVERIFY(pin(k3, QStringLiteral("A1"))->isLinkedTo(pin(k2, QStringLiteral("A2"))));
+
+				//A component not drawn: connected to an end, to draw
+			const QUuid k4 = ConnectionTable::addDevice(
+						&project, location(&project, QStringLiteral("coil")), QStringLiteral("-K4"));
+			QVERIFY2(ConnectionTable::connectToWire(&project, {k4, QStringLiteral("A1")}, wire,
+													&error), qPrintable(error));
+			QCOMPARE(project.logicalModel().connectionsOf({k4, QStringLiteral("A1")}).size(), 1);
+		}
+
 		void aCoilIsGivenToAContact()
 		{
 			QETProject project;

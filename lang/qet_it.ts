@@ -29153,6 +29153,22 @@ Come vuoi posizionarle?</translation>
         <translation type="unfinished">Questa non è una bobina.</translation>
     </message>
     <message>
+        <source>Wire %1, folio %2</source>
+        <translation type="unfinished">Filo %1, pagina %2</translation>
+    </message>
+    <message>
+        <source>Wire %1 (%2), folio %3</source>
+        <translation type="unfinished">Filo %1 (%2), pagina %3</translation>
+    </message>
+    <message>
+        <source>Choose a wire.</source>
+        <translation type="unfinished">Scegli un filo.</translation>
+    </message>
+    <message>
+        <source>The ends of this wire have no terminal name: rename one to connect to it from another folio.</source>
+        <translation type="unfinished">I capi di questo filo non hanno un nome di morsetto: rinominane uno per collegarlo da un&apos;altra pagina.</translation>
+    </message>
+    <message>
         <source>Draw the connections across the folios</source>
         <translation type="unfinished">Disegna i collegamenti tra le pagine</translation>
     </message>
@@ -38388,6 +38404,22 @@ si possono utilizzare le seguenti variabili:
     <message>
         <source>Draw with folio arrows</source>
         <translation type="unfinished">Disegna con le frecce di rimando</translation>
+    </message>
+    <message>
+        <source>Connect to a wire...</source>
+        <translation type="unfinished">Collega a un filo...</translation>
+    </message>
+    <message>
+        <source>No wire is drawn yet.</source>
+        <translation type="unfinished">Non c&apos;è ancora nessun filo disegnato.</translation>
+    </message>
+    <message>
+        <source>Connect to a wire</source>
+        <translation type="unfinished">Collega a un filo</translation>
+    </message>
+    <message>
+        <source>Connect %1 to the wire:</source>
+        <translation type="unfinished">Collega %1 al filo:</translation>
     </message>
     <message numerus="yes">
         <source>Draw its connections to other folios (%n)</source>

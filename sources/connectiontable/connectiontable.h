@@ -26,6 +26,7 @@
 #include <QPointF>
 #include <QString>
 
+class Conductor;
 class Diagram;
 class DiagramEventAddElement;
 class Element;
@@ -104,6 +105,14 @@ namespace ConnectionTable
 	using Connection = LogicalModel::Connection;
 	int drawAcross(QETProject *project, const QList<Connection> &connections,
 				   QString *error = nullptr);
+			/// "Wire 12 (-K1:A1 - -A1:Q0.0), folio 2"
+	QString wireText(QETProject *project, Conductor *wire);
+		/// Connect @p end to the drawn wire @p wire: on its folio, with a
+		/// wire from its nearest end, on the same potential; else to a
+		/// named end of it, wired once they are on one folio or drawn
+		/// with folio arrows
+	bool connectToWire(QETProject *project, const End &end, Conductor *wire,
+					   QString *error = nullptr);
 		bool renamePotential(QETProject *project, const QUuid &potential, const QString &name);
 	bool removePotential(QETProject *project, const QUuid &potential);
 	QString normalizedSection(const QString &section);
