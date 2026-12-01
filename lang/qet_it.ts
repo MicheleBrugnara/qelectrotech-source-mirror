@@ -24050,6 +24050,10 @@ Tieni premuto Ctrl durante lo spostamento per posizionare liberamente.</translat
         <source>Find duplicate signals and components...</source>
         <translation>Trova segnali e componenti duplicati...</translation>
     </message>
+    <message>
+        <source>Show or hide the table of components and connections</source>
+        <translation type="unfinished">Mostra o nascondi la tabella di componenti e collegamenti</translation>
+    </message>
 </context>
 <context>
     <name>QETElementEditor</name>
@@ -29144,6 +29148,118 @@ Come vuoi posizionarle?</translation>
         <source>The symbol could not be added to the project.</source>
         <translation>Impossibile aggiungere il simbolo al progetto.</translation>
     </message>
+    <message>
+        <source>This is not a coil.</source>
+        <translation type="unfinished">Questa non è una bobina.</translation>
+    </message>
+    <message>
+        <source>Draw the connections across the folios</source>
+        <translation type="unfinished">Disegna i collegamenti tra le pagine</translation>
+    </message>
+    <message>
+        <source>Both ends must be placed on a folio first.</source>
+        <translation type="unfinished">Prima bisogna posizionare entrambi i capi su una pagina.</translation>
+    </message>
+    <message>
+        <source>No connection between two folios to draw.</source>
+        <translation type="unfinished">Nessun collegamento tra due pagine da disegnare.</translation>
+    </message>
+    <message>
+        <source>Only a contact can be linked to a coil.</source>
+        <translation type="unfinished">Solo un contatto può essere collegato a una bobina.</translation>
+    </message>
+    <message>
+        <source>Link %1 to the coil %2</source>
+        <translation type="unfinished">Collega %1 alla bobina %2</translation>
+    </message>
+    <message>
+        <source>This contact cannot be linked to this coil: it may be linked to another one already.</source>
+        <translation type="unfinished">Questo contatto non può essere collegato a questa bobina: forse è già collegato a un&apos;altra.</translation>
+    </message>
+    <message>
+        <source>Add a normally open contact of %1</source>
+        <translation type="unfinished">Aggiungi un contatto NA di %1</translation>
+    </message>
+    <message>
+        <source>Add a normally closed contact of %1</source>
+        <translation type="unfinished">Aggiungi un contatto NC di %1</translation>
+    </message>
+    <message>
+        <source>The project is read only.</source>
+        <translation type="unfinished">Il progetto è in sola lettura.</translation>
+    </message>
+    <message>
+        <source>Add the component %1</source>
+        <translation type="unfinished">Aggiungi il componente %1</translation>
+    </message>
+    <message>
+        <source>Connect %1 to %2</source>
+        <translation type="unfinished">Collega %1 a %2</translation>
+    </message>
+    <message>
+        <source>These terminals are already connected.</source>
+        <translation type="unfinished">Questi morsetti sono già collegati.</translation>
+    </message>
+    <message>
+        <source>Disconnect %1 from %2</source>
+        <translation type="unfinished">Scollega %1 da %2</translation>
+    </message>
+    <message>
+        <source>Delete the component %1</source>
+        <translation type="unfinished">Elimina il componente %1</translation>
+    </message>
+    <message>
+        <source>Rename the component %1</source>
+        <translation type="unfinished">Rinomina il componente %1</translation>
+    </message>
+    <message>
+        <source>Change the terminals of %1</source>
+        <translation type="unfinished">Modifica i morsetti di %1</translation>
+    </message>
+    <message>
+        <source>This terminal is already on %1.</source>
+        <translation type="unfinished">Questo morsetto è già su %1.</translation>
+    </message>
+    <message>
+        <source>Rename the potential %1</source>
+        <translation type="unfinished">Rinomina il potenziale %1</translation>
+    </message>
+    <message>
+        <source>Delete the potential %1</source>
+        <translation type="unfinished">Elimina il potenziale %1</translation>
+    </message>
+    <message>
+        <source>Add the section %1</source>
+        <translation type="unfinished">Aggiungi la sezione %1</translation>
+    </message>
+    <message>
+        <source>Move %1 to %2</source>
+        <translation type="unfinished">Sposta %1 in %2</translation>
+    </message>
+    <message>
+        <source>no section</source>
+        <translation type="unfinished">nessuna sezione</translation>
+    </message>
+    <message>
+        <source>Rename the section %1</source>
+        <translation type="unfinished">Rinomina la sezione %1</translation>
+    </message>
+    <message>
+        <source>Delete the section %1</source>
+        <translation type="unfinished">Elimina la sezione %1</translation>
+    </message>
+    <message>
+        <source>No terminal of %1 is drawn yet.</source>
+        <translation type="unfinished">Nessun morsetto di %1 è ancora disegnato.</translation>
+    </message>
+    <message>
+        <source>Draw %1 on the folios</source>
+        <translation type="unfinished">Disegna %1 nelle pagine</translation>
+    </message>
+    <message>
+        <source>%1 is already drawn on its folios.</source>
+        <translation type="unfinished">%1 è già disegnato nelle sue pagine.</translation>
+    </message>
     <message numerus="yes">
         <location filename="../sources/replacesymbols.cpp" line="174"/>
         <source>Replace %n symbol(s)</source>
@@ -29431,6 +29547,50 @@ Come vuoi posizionarle?</translation>
         <location filename="../sources/ui/layersdialog.cpp" line="105"/>
         <source>Individual element color (default: #000000)</source>
         <translation>Colore individuale dell&apos;elemento (predefinito: #000000)</translation>
+    </message>
+    <message>
+        <source>The terminal is not on a folio.</source>
+        <translation type="unfinished">Il morsetto non è in una pagina.</translation>
+    </message>
+    <message>
+        <source>The folio is read only.</source>
+        <translation type="unfinished">La pagina è in sola lettura.</translation>
+    </message>
+    <message>
+        <source>This terminal takes no more wires.</source>
+        <translation type="unfinished">Questo morsetto non accetta altri fili.</translation>
+    </message>
+    <message>
+        <source>The symbol could not be built.</source>
+        <translation type="unfinished">Impossibile creare il simbolo.</translation>
+    </message>
+    <message>
+        <source>This symbol has no terminal.</source>
+        <translation type="unfinished">Questo simbolo non ha morsetti.</translation>
+    </message>
+    <message>
+        <source>Add %1 to %2</source>
+        <translation type="unfinished">Aggiungi %1 a %2</translation>
+    </message>
+    <message>
+        <source>Choose two different terminals.</source>
+        <translation type="unfinished">Scegli due morsetti diversi.</translation>
+    </message>
+    <message>
+        <source>Both terminals must be on the same folio.</source>
+        <translation type="unfinished">I due morsetti devono essere nella stessa pagina.</translation>
+    </message>
+    <message>
+        <source>A terminal takes no more wires.</source>
+        <translation type="unfinished">Un morsetto non accetta altri fili.</translation>
+    </message>
+    <message>
+        <source>These terminals cannot be wired together.</source>
+        <translation type="unfinished">Questi morsetti non possono essere collegati tra loro.</translation>
+    </message>
+    <message>
+        <source>The wire was not drawn.</source>
+        <translation type="unfinished">Il filo non è stato disegnato.</translation>
     </message>
 </context>
 <context>
@@ -37978,6 +38138,415 @@ si possono utilizzare le seguenti variabili:
         <location filename="../sources/SearchAndReplace/ui/replaceadvanceddialog.ui" line="79"/>
         <source>Conductor</source>
         <translation>Conduttore</translation>
+    </message>
+</context>
+<context>
+    <name>ConnectionTableDockWidget</name>
+    <message>
+        <source>Components and connections</source>
+        <translation type="unfinished">Componenti e collegamenti</translation>
+    </message>
+    <message>
+        <source>New component</source>
+        <translation type="unfinished">Nuovo componente</translation>
+    </message>
+    <message>
+        <source>Search a component, a terminal or a wire</source>
+        <translation type="unfinished">Cerca un componente, un morsetto o un filo</translation>
+    </message>
+    <message>
+        <source>Component / terminal</source>
+        <translation type="unfinished">Componente / morsetto</translation>
+    </message>
+    <message>
+        <source>Symbol</source>
+        <translation type="unfinished">Simbolo</translation>
+    </message>
+    <message>
+        <source>Connected to</source>
+        <translation type="unfinished">Collegato a</translation>
+    </message>
+    <message>
+        <source>Wire</source>
+        <translation type="unfinished">Filo</translation>
+    </message>
+    <message>
+        <source>Folio</source>
+        <translation type="unfinished">Pagina</translation>
+    </message>
+    <message>
+        <source>(no name)</source>
+        <translation type="unfinished">(senza nome)</translation>
+    </message>
+    <message>
+        <source>This terminal has no name. Rename it to find it in the table.</source>
+        <translation type="unfinished">Questo morsetto non ha nome. Rinominalo per ritrovarlo nella tabella.</translation>
+    </message>
+    <message>
+        <source>Name read from the drawing of the symbol. Rename the terminal to keep it.</source>
+        <translation type="unfinished">Nome letto dal disegno del simbolo. Rinomina il morsetto per mantenerlo.</translation>
+    </message>
+    <message>
+        <source>free</source>
+        <translation type="unfinished">libero</translation>
+    </message>
+    <message>
+        <source>Connect to...</source>
+        <translation type="unfinished">Collega a...</translation>
+    </message>
+    <message>
+        <source>Rename terminal...</source>
+        <translation type="unfinished">Rinomina morsetto...</translation>
+    </message>
+    <message>
+        <source>Show on the folio</source>
+        <translation type="unfinished">Mostra nella pagina</translation>
+    </message>
+    <message>
+        <source>Choose in the collection...</source>
+        <translation type="unfinished">Scegli dalla raccolta...</translation>
+    </message>
+    <message>
+        <source>Open a folio to place the component on.</source>
+        <translation type="unfinished">Apri una pagina su cui posizionare il componente.</translation>
+    </message>
+    <message>
+        <source>Connect to</source>
+        <translation type="unfinished">Collega a</translation>
+    </message>
+    <message>
+        <source>Rename terminal</source>
+        <translation type="unfinished">Rinomina morsetto</translation>
+    </message>
+    <message>
+        <source>Name of this terminal of %1:</source>
+        <translation type="unfinished">Nome di questo morsetto di %1:</translation>
+    </message>
+    <message>
+        <source>Search in the collections...</source>
+        <translation type="unfinished">Cerca nelle raccolte...</translation>
+    </message>
+    <message>
+        <source>Add a component to the project, to place on a folio later</source>
+        <translation type="unfinished">Aggiunge un componente al progetto, da posizionare in una pagina più tardi</translation>
+    </message>
+    <message>
+        <source>to place</source>
+        <translation type="unfinished">da posizionare</translation>
+    </message>
+    <message>
+        <source>In the project, not drawn yet. Right-click to place it on a folio.</source>
+        <translation type="unfinished">Nel progetto, non ancora disegnato. Clic destro per posizionarlo in una pagina.</translation>
+    </message>
+    <message>
+        <source>%1 (to draw)</source>
+        <translation type="unfinished">%1 (da disegnare)</translation>
+    </message>
+    <message>
+        <source>New component connected here</source>
+        <translation type="unfinished">Nuovo componente collegato qui</translation>
+    </message>
+    <message>
+        <source>Disconnect</source>
+        <translation type="unfinished">Scollega</translation>
+    </message>
+    <message>
+        <source>From %1</source>
+        <translation type="unfinished">Da %1</translation>
+    </message>
+    <message>
+        <source>New symbol beside it, wired</source>
+        <translation type="unfinished">Nuovo simbolo accanto, cablato</translation>
+    </message>
+    <message>
+        <source>Place on the current folio</source>
+        <translation type="unfinished">Posiziona nella pagina corrente</translation>
+    </message>
+    <message>
+        <source>Place on a new folio</source>
+        <translation type="unfinished">Posiziona in una nuova pagina</translation>
+    </message>
+    <message>
+        <source>Rename component...</source>
+        <translation type="unfinished">Rinomina componente...</translation>
+    </message>
+    <message>
+        <source>Delete component</source>
+        <translation type="unfinished">Elimina componente</translation>
+    </message>
+    <message>
+        <source>Label of the new %1:</source>
+        <translation type="unfinished">Sigla del nuovo %1:</translation>
+    </message>
+    <message>
+        <source>The symbol of this component is no longer in the project.</source>
+        <translation type="unfinished">Il simbolo di questo componente non è più nel progetto.</translation>
+    </message>
+    <message>
+        <source>Rename component</source>
+        <translation type="unfinished">Rinomina componente</translation>
+    </message>
+    <message>
+        <source>Label of the component:</source>
+        <translation type="unfinished">Sigla del componente:</translation>
+    </message>
+    <message>
+        <source>There is no other terminal in the project.</source>
+        <translation type="unfinished">Non c'è nessun altro morsetto nel progetto.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to:</source>
+        <translation type="unfinished">Collega %1 a:</translation>
+    </message>
+    <message>
+        <source>Not in the project. Search &quot;%1&quot; in the collections and add it...</source>
+        <translation type="unfinished">Non è nel progetto. Cerca &quot;%1&quot; nelle raccolte e aggiungilo...</translation>
+    </message>
+    <message>
+        <source>Open or create a project to add the component to.</source>
+        <translation type="unfinished">Apri o crea un progetto a cui aggiungere il componente.</translation>
+    </message>
+    <message>
+        <source>Edit terminals...</source>
+        <translation type="unfinished">Modifica morsetti...</translation>
+    </message>
+    <message>
+        <source>Edit terminals</source>
+        <translation type="unfinished">Modifica morsetti</translation>
+    </message>
+    <message>
+        <source>Terminals of %1, one per line. A range is expanded: I0.0-I1.5, Q0.0-Q0.5, X1:1-8.</source>
+        <translation type="unfinished">Morsetti di %1, uno per riga. Gli intervalli vengono espansi: I0.0-I1.5, Q0.0-Q0.5, X1:1-8.</translation>
+    </message>
+    <message>
+        <source>Potential</source>
+        <translation type="unfinished">Potenziale</translation>
+    </message>
+    <message>
+        <source>Not on the symbol: kept in the project, not drawn.</source>
+        <translation type="unfinished">Non è nel simbolo: resta nel progetto, non disegnato.</translation>
+    </message>
+    <message>
+        <source>Connect to potential...</source>
+        <translation type="unfinished">Collega a potenziale...</translation>
+    </message>
+    <message>
+        <source>Rename potential...</source>
+        <translation type="unfinished">Rinomina potenziale...</translation>
+    </message>
+    <message>
+        <source>Rename potential</source>
+        <translation type="unfinished">Rinomina potenziale</translation>
+    </message>
+    <message>
+        <source>Name of the potential:</source>
+        <translation type="unfinished">Nome del potenziale:</translation>
+    </message>
+    <message>
+        <source>Delete potential</source>
+        <translation type="unfinished">Elimina potenziale</translation>
+    </message>
+    <message>
+        <source>Connect to potential</source>
+        <translation type="unfinished">Collega a potenziale</translation>
+    </message>
+    <message>
+        <source>Connect %1 to the potential (or type a new one):</source>
+        <translation type="unfinished">Collega %1 al potenziale (o scrivine uno nuovo):</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n terminal(s)</source>
+        <translation type="unfinished">
+            <numerusform>%n morsetto</numerusform>
+            <numerusform>%n morsetti</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Add normally open contact</source>
+        <translation type="unfinished">Aggiungi contatto NA</translation>
+    </message>
+    <message>
+        <source>Add normally closed contact</source>
+        <translation type="unfinished">Aggiungi contatto NC</translation>
+    </message>
+    <message>
+        <source>Link to a coil</source>
+        <translation type="unfinished">Collega a una bobina</translation>
+    </message>
+    <message>
+        <source>Link to another coil</source>
+        <translation type="unfinished">Collega a un&apos;altra bobina</translation>
+    </message>
+    <message>
+        <source>New coil...</source>
+        <translation type="unfinished">Nuova bobina...</translation>
+    </message>
+    <message>
+        <source>%1 (folio %2, to draw with folio arrows)</source>
+        <translation type="unfinished">%1 (pagina %2, da disegnare con le frecce di rimando)</translation>
+    </message>
+    <message>
+        <source>Draw with folio arrows</source>
+        <translation type="unfinished">Disegna con le frecce di rimando</translation>
+    </message>
+    <message numerus="yes">
+        <source>Draw its connections to other folios (%n)</source>
+        <translation type="unfinished">
+            <numerusform>Disegna il suo collegamento verso altre pagine (%n)</numerusform>
+            <numerusform>Disegna i suoi collegamenti verso altre pagine (%n)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Draw all connections between folios (%n)</source>
+        <translation type="unfinished">
+            <numerusform>Disegna il collegamento tra pagine (%n)</numerusform>
+            <numerusform>Disegna tutti i collegamenti tra pagine (%n)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>coil</source>
+        <translation type="unfinished">bobina</translation>
+    </message>
+    <message>
+        <source>Contact of %1, linked to it once both are drawn</source>
+        <translation type="unfinished">Contatto di %1, collegato quando sono disegnati entrambi</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n contact(s)</source>
+        <translation type="unfinished">
+            <numerusform>%n contatto</numerusform>
+            <numerusform>%n contatti</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No terminal: right-click the component, Edit terminals..., or choose another symbol</source>
+        <translation type="unfinished">Nessun morsetto: clic destro sul componente, Modifica morsetti..., oppure scegli un altro simbolo</translation>
+    </message>
+    <message>
+        <source>Add another like this</source>
+        <translation type="unfinished">Aggiungi un altro uguale</translation>
+    </message>
+    <message>
+        <source>Potentials</source>
+        <translation type="unfinished">Potenziali</translation>
+    </message>
+    <message>
+        <source>Other symbols on the folios</source>
+        <translation type="unfinished">Altri simboli nelle pagine</translation>
+    </message>
+    <message>
+        <source>Move to section</source>
+        <translation type="unfinished">Sposta nella sezione</translation>
+    </message>
+    <message>
+        <source>New section...</source>
+        <translation type="unfinished">Nuova sezione...</translation>
+    </message>
+    <message>
+        <source>New section</source>
+        <translation type="unfinished">Nuova sezione</translation>
+    </message>
+    <message>
+        <source>No section</source>
+        <translation type="unfinished">Nessuna sezione</translation>
+    </message>
+    <message>
+        <source>Name of the section; a / puts it in another, as Panel/Supply:</source>
+        <translation type="unfinished">Nome della sezione; con / la metti dentro un'altra, es. Quadro/Alimentazione:</translation>
+    </message>
+    <message>
+        <source>New section in %1...</source>
+        <translation type="unfinished">Nuova sezione in %1...</translation>
+    </message>
+    <message>
+        <source>Rename section...</source>
+        <translation type="unfinished">Rinomina sezione...</translation>
+    </message>
+    <message>
+        <source>Rename section</source>
+        <translation type="unfinished">Rinomina sezione</translation>
+    </message>
+    <message>
+        <source>Delete section</source>
+        <translation type="unfinished">Elimina sezione</translation>
+    </message>
+    <message>
+        <source>Its components go to the section holding it</source>
+        <translation type="unfinished">I suoi componenti passano alla sezione che la contiene</translation>
+    </message>
+    <message>
+        <source>Draw on the folios</source>
+        <translation type="unfinished">Disegna nelle pagine</translation>
+    </message>
+    <message>
+        <source>Rail at the top</source>
+        <translation type="unfinished">Barra in alto</translation>
+    </message>
+    <message>
+        <source>Rail at the bottom</source>
+        <translation type="unfinished">Barra in basso</translation>
+    </message>
+    <message>
+        <source>A rail across each folio with several of its terminals, an arrow on a terminal alone, linked from folio to folio</source>
+        <translation type="unfinished">Una barra attraverso ogni pagina con più morsetti del potenziale, una freccia su un morsetto da solo, con i rimandi tra le pagine</translation>
+    </message>
+    <message>
+        <source>This folio</source>
+        <translation type="unfinished">Questa pagina</translation>
+    </message>
+    <message>
+        <source>Show only the components drawn on the folio shown</source>
+        <translation type="unfinished">Mostra solo i componenti disegnati nella pagina aperta</translation>
+    </message>
+</context>
+<context>
+    <name>SymbolSearchDialog</name>
+    <message>
+        <source>Search a symbol</source>
+        <translation type="unfinished">Cerca un simbolo</translation>
+    </message>
+    <message>
+        <source>Name or article code, e.g. 1214C, 6ES7 214, relay</source>
+        <translation type="unfinished">Nome o codice articolo, es. 1214C, 6ES7 214, relè</translation>
+    </message>
+    <message>
+        <source>Symbol</source>
+        <translation type="unfinished">Simbolo</translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation type="unfinished">Cartella</translation>
+    </message>
+    <message>
+        <source>Type a name or an article code, or open the folders.</source>
+        <translation type="unfinished">Scrivi un nome o un codice articolo, oppure apri le cartelle.</translation>
+    </message>
+    <message>
+        <source>No symbol found.</source>
+        <translation type="unfinished">Nessun simbolo trovato.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n symbol(s) found.</source>
+        <translation type="unfinished">
+            <numerusform>%n simbolo trovato.</numerusform>
+            <numerusform>%n simboli trovati.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Terminals</source>
+        <translation type="unfinished">Morsetti</translation>
+    </message>
+    <message>
+        <source>Few terminals: a drawing of the device, not a symbol to connect.</source>
+        <translation type="unfinished">Pochi morsetti: è un disegno del dispositivo, non un simbolo da collegare.</translation>
+    </message>
+    <message>
+        <source>A folio reference, an arrow to another folio: not a component.</source>
+        <translation type="unfinished">Un rimando di pagina, una freccia verso un&apos;altra pagina: non è un componente.</translation>
+    </message>
+    <message>
+        <source>Ctrl or Shift and click to choose several.</source>
+        <translation type="unfinished">Ctrl o Maiusc e clic per sceglierne più di uno.</translation>
     </message>
 </context>
 </TS>

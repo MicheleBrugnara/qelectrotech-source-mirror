@@ -444,6 +444,30 @@ add_test(NAME tst_symbolscale COMMAND tst_symbolscale)
 target_include_directories(tst_symbolscale PRIVATE ${QET_DIR}/sources)
 target_link_libraries(tst_symbolscale PRIVATE Qt::Test)
 
+# pinnames.cpp is pure: the names the Components and connections panel
+# reads from the drawing of a symbol whose terminals are unnamed.
+add_executable(tst_pinnames tst_pinnames.cpp
+  ${QET_DIR}/sources/connectiontable/pinnames.cpp)
+add_test(NAME tst_pinnames COMMAND tst_pinnames)
+target_include_directories(tst_pinnames PRIVATE ${QET_DIR}/sources)
+target_link_libraries(tst_pinnames PRIVATE Qt::Test Qt::Core Qt::Xml)
+
+# symbolindex.cpp is pure: finding a symbol of the collections by words of
+# its name, its article code or its folders.
+add_executable(tst_symbolindex tst_symbolindex.cpp
+  ${QET_DIR}/sources/connectiontable/symbolindex.cpp)
+add_test(NAME tst_symbolindex COMMAND tst_symbolindex)
+target_include_directories(tst_symbolindex PRIVATE ${QET_DIR}/sources)
+target_link_libraries(tst_symbolindex PRIVATE Qt::Test Qt::Core)
+
+# logicalmodel.cpp is pure: the components of a project not drawn yet,
+# their connections, and how they are kept in the project file.
+add_executable(tst_logicalmodel tst_logicalmodel.cpp
+  ${QET_DIR}/sources/connectiontable/logicalmodel.cpp)
+add_test(NAME tst_logicalmodel COMMAND tst_logicalmodel)
+target_include_directories(tst_logicalmodel PRIVATE ${QET_DIR}/sources)
+target_link_libraries(tst_logicalmodel PRIVATE Qt::Test Qt::Core Qt::Xml)
+
 # genericdevice.cpp is pure: the generic device wizard's layout, pattern
 # lines, groups and pin numbers, and the symbol it writes.
 add_executable(tst_genericdevice tst_genericdevice.cpp
@@ -623,6 +647,11 @@ qet_add_app_test(tst_devicetype tst_devicetype.cpp)
 qet_add_app_test(tst_devicetypecheck tst_devicetypecheck.cpp)
 # The Device Navigator lists a device's free parts and places them
 qet_add_app_test(tst_devicenavigatorparts tst_devicenavigatorparts.cpp)
+# The Components and connections panel: terminal names, a symbol placed
+# wired to a terminal, two terminals wired, a terminal renamed
+qet_add_app_test(tst_connectiontable tst_connectiontable.cpp)
+target_compile_definitions(tst_connectiontable PRIVATE
+  QET_ELEMENTS_DIR="${QET_DIR}/elements")
 qet_add_app_test(tst_placepartsafterhead tst_placepartsafterhead.cpp)
 # Project > Device types: the list of types and the editor of one
 qet_add_app_test(tst_devicetypeeditor tst_devicetypeeditor.cpp)

@@ -20,6 +20,7 @@
 
 #include "drawinglayers/drawinglayers.h"
 #include "devicetype/devicetype.h"
+#include "connectiontable/logicalmodel.h"
 #include <functional>
 #include "ElementsCollection/elementslocation.h"
 #include "NameList/nameslist.h"
@@ -455,6 +456,10 @@ class QETProject : public QObject
 		void setDrawingLayers(const DrawingLayers::Set &layers);
 		void ensureDrawingLayer(const QString &name);
 		void removeDeviceType(const QString &name);
+			/// The components added to the project and not drawn yet, and
+			/// the connections worked out for them (<logicaldevices>)
+		const LogicalModel &logicalModel() const {return m_logical_model;}
+		void setLogicalModel(const LogicalModel &model);
 		bool chainedReports() const;
 		void setChainedReports(bool enable);
 		bool hasChainedReportsAttribute() const;
@@ -603,6 +608,8 @@ class QETProject : public QObject
 			/// another way from now on
 		void definitionMarkStyleChanged();
 		void conductorAutoNumChanged();
+			/// The components or connections of logicalModel() changed
+		void logicalModelChanged();
 			/// A cable joined or left this project. Views over the
 			/// cables -- the cable list table -- listen to both to work
 			/// their rows out again; during a load the cables arrive one
@@ -665,6 +672,7 @@ class QETProject : public QObject
 		void readChainedReportsXml(QDomDocument &xml_project);
 		void readConductorPlantCountersXml(QDomDocument &xml_project);
 		void readDeviceTypesXml(QDomDocument &xml_project);
+		void readLogicalModelXml(QDomDocument &xml_project);
 		void readDrawingLayersXml(QDomDocument &xml_project);
 		void readTerminalLabelSplitXml(QDomDocument &xml_project);
 		void readWiringRulesXml(QDomDocument &xml_project);
@@ -692,6 +700,7 @@ class QETProject : public QObject
 		void writeChainedReportsXml(QDomElement &);
 		void writeConductorPlantCountersXml(QDomElement &);
 		void writeDeviceTypesXml(QDomElement &);
+		void writeLogicalModelXml(QDomElement &);
 		void writeDrawingLayersXml(QDomElement &);
 		void writeTerminalLabelSplitXml(QDomElement &);
 		void writeWiringRulesXml(QDomElement &);
@@ -854,6 +863,8 @@ class QETProject : public QObject
 		DrawingLayers::Set m_drawing_layers;
 			/// The project's device types, by name (deviceTypes())
 		QMap<QString, DeviceType> m_device_types;
+			/// The components not drawn yet (logicalModel())
+		LogicalModel m_logical_model;
 		bool m_pending_auto_link = false;
 			/// Terminals draw their label split: the label ("X1") and the
 			/// terminal number ("1") each in their own text field (off for

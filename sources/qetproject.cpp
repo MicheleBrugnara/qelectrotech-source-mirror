@@ -3041,6 +3041,7 @@ QDomDocument QETProject::toXml(QHash<int, QByteArray> *kept_folios, QStringList 
 	writeChainedReportsXml(project_root);
 	writeConductorPlantCountersXml(project_root);
 	writeDeviceTypesXml(project_root);
+	writeLogicalModelXml(project_root);
 	writeDrawingLayersXml(project_root);
 	writeOriginXml(project_root);
 
@@ -4280,6 +4281,7 @@ void QETProject::readProjectXml(QDomDocument &xml_project)
 	readChainedReportsXml(xml_project);
 	readConductorPlantCountersXml(xml_project);
 	readDeviceTypesXml(xml_project);
+	readLogicalModelXml(xml_project);
 	readDrawingLayersXml(xml_project);
 	readOriginXml(xml_project);
 
@@ -5953,6 +5955,44 @@ void QETProject::writeDeviceTypesXml(QDomElement &xml_element)
 }
 
 /**
+	@brief QETProject::setLogicalModel
+	Keep @p model: the components of the project not drawn yet and their
+	connections. Changed by SetLogicalModelCommand, for undo.
+*/
+void QETProject::setLogicalModel(const LogicalModel &model)
+{
+	if (model == m_logical_model)
+		return;
+	m_logical_model = model;
+	storeSettings();
+	setModified(true);
+	emit logicalModelChanged();
+}
+
+/**
+	@brief QETProject::readLogicalModelXml
+	Read <logicaldevices>
+*/
+void QETProject::readLogicalModelXml(QDomDocument &xml_project)
+{
+	m_logical_model = LogicalModel::fromXml(xml_project.documentElement()
+			.firstChildElement(QStringLiteral("logicaldevices")));
+}
+
+/**
+	@brief QETProject::writeLogicalModelXml
+	Write <logicaldevices>, only when there is something in it: a project
+	without components to place is saved as before
+*/
+void QETProject::writeLogicalModelXml(QDomElement &xml_element)
+{
+	if (m_logical_model.isEmpty())
+		return;
+	QDomDocument document = xml_element.ownerDocument();
+	xml_element.appendChild(m_logical_model.toXml(document));
+}
+
+/**
 	@brief QETProject::setDrawingLayers
 	Keep @p layers, and show the items of the folios built as they say.
 	A folio built later applies them when it is read.
@@ -6250,6 +6290,7 @@ void QETProject::storeSettings()
 	writeChainedReportsXml(root);
 	writeConductorPlantCountersXml(root);
 	writeDeviceTypesXml(root);
+	writeLogicalModelXml(root);
 	writeDrawingLayersXml(root);
 	writeOriginXml(root);
 	QDomElement new_diagrams = document.createElement(QStringLiteral("newdiagrams"));
